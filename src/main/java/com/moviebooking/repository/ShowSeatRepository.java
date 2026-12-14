@@ -1,0 +1,45 @@
+package com.moviebooking.repository;
+
+import com.moviebooking.domain.enums.ShowSeatStatus;
+import com.moviebooking.domain.model.Show;
+import com.moviebooking.domain.model.ShowSeat;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Repository
+public class ShowSeatRepository {
+    private final List<ShowSeat> showSeats = new ArrayList<>();
+    public void save(ShowSeat showSeat){
+        if (showSeat == null){
+            throw new IllegalArgumentException("ShowSeat cannot be null");
+        }
+        showSeats.add(showSeat);
+    }
+    public List<ShowSeat> findExpiredLockedSeats(LocalDateTime now){
+        if (now == null) {
+            throw new IllegalArgumentException("Current time cannot be null");
+        }
+        return showSeats.stream()
+                .filter(showSeat -> showSeat.getStatus() == ShowSeatStatus.LOCKED)
+                .filter(showSeat -> showSeat.getLockExpiryTime() != null)
+                .filter(showSeat -> !showSeat.getLockExpiryTime().isAfter(now))
+                .toList();
+    }
+    public boolean existsByShow(Show show) {
+        if (show == null) {
+            throw new IllegalArgumentException("Show cannot be null");
+        }
+
+        return showSeats.stream().anyMatch(showSeat -> showSeat.getShow().equals(show));
+    }
+    public void deleteByShow(Show show) {
+        if (show == null) {
+            throw new IllegalArgumentException("Show cannot be null");
+        }
+
+        showSeats.removeIf(showSeat -> showSeat.getShow().equals(show));
+    }
+}
