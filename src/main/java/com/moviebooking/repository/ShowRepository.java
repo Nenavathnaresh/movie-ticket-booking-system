@@ -1,9 +1,11 @@
 package com.moviebooking.repository;
 
+import com.moviebooking.domain.model.Movie;
 import com.moviebooking.domain.model.Screen;
 import com.moviebooking.domain.model.Show;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,5 +33,22 @@ public class ShowRepository {
         }
 
         shows.remove(show);
+    }
+
+    public List<Show> findAll() {
+        return List.copyOf(shows);
+    }
+
+    public List<Show> findByMovie(Movie movie){
+        if (movie == null){
+            throw new IllegalArgumentException("Movie can not be null");
+        }
+        return  shows.stream().filter(show -> show.getMovie().equals(movie)).toList();
+    }
+    public List<Show> findByDate(LocalDate date){
+        if (date == null){
+            throw new IllegalArgumentException("Date cann't be null");
+        }
+        return  shows.stream().filter(show -> show.getStartTime().toLocalDate().equals(date)).toList();
     }
 }

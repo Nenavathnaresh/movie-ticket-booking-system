@@ -18,6 +18,7 @@ public class ShowSeatRepository {
         }
         showSeats.add(showSeat);
     }
+
     public List<ShowSeat> findExpiredLockedSeats(LocalDateTime now){
         if (now == null) {
             throw new IllegalArgumentException("Current time cannot be null");
@@ -28,6 +29,7 @@ public class ShowSeatRepository {
                 .filter(showSeat -> !showSeat.getLockExpiryTime().isAfter(now))
                 .toList();
     }
+
     public boolean existsByShow(Show show) {
         if (show == null) {
             throw new IllegalArgumentException("Show cannot be null");
@@ -35,11 +37,19 @@ public class ShowSeatRepository {
 
         return showSeats.stream().anyMatch(showSeat -> showSeat.getShow().equals(show));
     }
+
     public void deleteByShow(Show show) {
         if (show == null) {
             throw new IllegalArgumentException("Show cannot be null");
         }
 
         showSeats.removeIf(showSeat -> showSeat.getShow().equals(show));
+    }
+
+    public List<ShowSeat> findByShow(Show show) {
+        if (show == null){
+            throw new IllegalArgumentException("Show can't be null");
+        }
+        return showSeats.stream().filter(showSeat -> showSeat.getShow().equals(show)).toList();
     }
 }
