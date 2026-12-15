@@ -2,6 +2,7 @@ package com.moviebooking.service;
 
 import com.moviebooking.domain.model.Booking;
 import com.moviebooking.domain.model.User;
+import com.moviebooking.exception.ResourceNotFoundException;
 import com.moviebooking.repository.BookingRepository;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +34,7 @@ public class BookingSearchService {
         if (bookingId == null){
             throw new IllegalArgumentException("Booking ID can't be null");
         }
-        return bookingRepository.findById(bookingId).orElseThrow(()-> new IllegalArgumentException("Booking not found: " + bookingId));
+        return bookingRepository.findById(bookingId).orElseThrow(()-> new ResourceNotFoundException("Booking not found with ID: " + bookingId));
     }
 
     public Booking getUserBooking(UUID bookingId, User user){
@@ -44,7 +45,7 @@ public class BookingSearchService {
             throw new IllegalArgumentException("User can't be null");
         }
 
-        Booking booking = bookingRepository.findById(bookingId).orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingId));
+        Booking booking = bookingRepository.findById(bookingId).orElseThrow(() -> new ResourceNotFoundException("Booking not found with ID: " + bookingId));
         if (!booking.getUser().getId().equals(user.getId())){
             throw new IllegalStateException("You are not authorized to access this booking");
         }

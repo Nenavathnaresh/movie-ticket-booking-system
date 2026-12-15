@@ -1,11 +1,13 @@
 package com.moviebooking.service;
 
 import com.moviebooking.domain.model.Show;
+import com.moviebooking.exception.ResourceNotFoundException;
 import com.moviebooking.repository.ShowRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class ShowSearchService {
@@ -28,5 +30,12 @@ public class ShowSearchService {
                 .filter(show -> normalizedCity == null || show.getScreen().getTheatre().getCity().equalsIgnoreCase(normalizedCity))
                 .filter(show -> date == null || show.getStartTime().toLocalDate().equals(date))
                 .toList();
+    }
+
+    public Show getShowById(UUID showId){
+        if (showId == null){
+            throw new IllegalArgumentException("ShowId cannot be null");
+        }
+        return showRepository.findById(showId).orElseThrow(()-> new ResourceNotFoundException("Show not found with ID: " + showId));
     }
 }

@@ -3,11 +3,14 @@ package com.moviebooking.repository;
 import com.moviebooking.domain.model.Movie;
 import com.moviebooking.domain.model.Screen;
 import com.moviebooking.domain.model.Show;
+import com.moviebooking.domain.model.User;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class ShowRepository {
@@ -37,6 +40,13 @@ public class ShowRepository {
 
     public List<Show> findAll() {
         return List.copyOf(shows);
+    }
+
+    public Optional<Show> findById(UUID showId){
+        if (showId == null){
+            throw new IllegalArgumentException("ShowId ID can't be null");
+        }
+        return shows.stream().filter(user -> user.getId().equals(showId)).findFirst();
     }
 
     public List<Show> findByMovie(Movie movie){
