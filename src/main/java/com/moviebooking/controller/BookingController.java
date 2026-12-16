@@ -2,6 +2,7 @@ package com.moviebooking.controller;
 
 import com.moviebooking.domain.enums.BookingStatus;
 import com.moviebooking.domain.model.*;
+import com.moviebooking.dto.ApiResponse;
 import com.moviebooking.dto.BookingRequest;
 import com.moviebooking.dto.BookingResponse;
 import com.moviebooking.exception.ResourceNotFoundException;
@@ -65,24 +66,42 @@ public class BookingController {
     }
 
     @GetMapping("/users/{userId}/bookings/{bookingId}")
-    public BookingResponse getBookingById(
+    public ResponseEntity<ApiResponse<BookingResponse>> getBookingById(
             @PathVariable UUID userId,
             @PathVariable UUID bookingId) {
 
         User user = userService.getUserById(userId);
         Booking booking = bookingSearchService.getUserBooking(bookingId, user);
-        return bookingMapper.toResponse(booking);
+
+        BookingResponse bookingResponse = bookingMapper.toResponse(booking);
+
+        ApiResponse<BookingResponse> response =
+                ApiResponse.success("Booking retrieved successfully", bookingResponse);
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/users/{userId}/bookings")
-    public List<BookingResponse> getBookingByUserId(@PathVariable UUID userId){
+    public ResponseEntity<ApiResponse<List<BookingResponse>>> getBookingByUserId(
+            @PathVariable UUID userId) {
+
         User user = userService.getUserById(userId);
+
         List<Booking> bookings = bookingSearchService.getUserBookings(user);
-        return bookings.stream().map(bookingMapper::toResponse).toList();
+
+        List<BookingResponse> bookingResponses = bookings.stream()
+                .map(bookingMapper::toResponse)
+                .toList();
+
+        ApiResponse<List<BookingResponse>> response =
+                ApiResponse.success("User bookings retrieved successfully", bookingResponses);
+
+        return ResponseEntity.ok(response);
     }
 
+
     @PostMapping("/bookings")
-    public ResponseEntity<BookingResponse> createBooking(
+    public ResponseEntity<ApiResponse<BookingResponse>> createBooking(
             @Valid @RequestBody BookingRequest request) {
 
         // 1. Fetch user
@@ -100,22 +119,25 @@ public class BookingController {
                         )))
                 .toList();
 
-        // 4. Create booking (BookingService handles seat locking)
+        // 4. Create booking
         Booking booking = bookingService.createBooking(user, show, selectedSeats);
 
         // 5. Convert to response
-        BookingResponse response = bookingMapper.toResponse(booking);
+        BookingResponse bookingResponse = bookingMapper.toResponse(booking);
+
+        ApiResponse<BookingResponse> response =
+                ApiResponse.success("Booking created successfully", bookingResponse);
 
         // 6. Return 201 Created
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/users/{userId}/bookings/{bookingId}/cancel")
-    public ResponseEntity<BookingResponse> cancelBooking(
+    public ResponseEntity<ApiResponse<BookingResponse>> cancelBooking(
             @PathVariable UUID userId,
             @PathVariable UUID bookingId) {
 
-        // 1. Retrieve the user
+        // 1. Retrieve user
         User user = userService.getUserById(userId);
 
         // 2. Verify booking ownership
@@ -131,11 +153,14 @@ public class BookingController {
                     ));
         }
 
-        // 4. Delegate cancellation to BookingService
+        // 4. Cancel booking
         bookingService.cancelBooking(booking, payment);
 
-        // 5. Return updated booking
-        BookingResponse response = bookingMapper.toResponse(booking);
+        // 5. Map updated booking
+        BookingResponse bookingResponse = bookingMapper.toResponse(booking);
+
+        ApiResponse<BookingResponse> response =
+                ApiResponse.success("Booking cancelled successfully", bookingResponse);
 
         return ResponseEntity.ok(response);
     }

@@ -2,6 +2,7 @@ package com.moviebooking.controller;
 
 import com.moviebooking.domain.model.Booking;
 import com.moviebooking.domain.model.Payment;
+import com.moviebooking.dto.ApiResponse;
 import com.moviebooking.dto.PaymentRequest;
 import com.moviebooking.dto.PaymentResponse;
 import com.moviebooking.dto.PaymentSuccessRequest;
@@ -42,18 +43,20 @@ public class PaymentController {
     }
 
     @PostMapping("/payments")
-    public ResponseEntity<PaymentResponse> initiatePayment(
+    public ResponseEntity<ApiResponse<PaymentResponse>> initiatePayment(
             @Valid @RequestBody PaymentRequest request) {
 
         Booking booking = bookingSearchService.getBookingById(request.getBookingId());
         Payment payment = paymentService.initiatePayment(booking,request.getPaymentMethod());
+        PaymentResponse paymentResponse = paymentMapper.toResponse(payment);
+        ApiResponse<PaymentResponse> response = ApiResponse.success("Payment initiated successfully",paymentResponse);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(paymentMapper.toResponse(payment));
+                .body(response);
     }
 
     @PostMapping("/payments/{paymentId}/success")
-    public ResponseEntity<PaymentResponse> handlePaymentSuccess(
+    public ResponseEntity<ApiResponse<PaymentResponse>> handlePaymentSuccess(
             @PathVariable UUID paymentId,
             @Valid @RequestBody PaymentSuccessRequest request) {
 
@@ -74,13 +77,13 @@ public class PaymentController {
         );
 
         // Return updated payment response
-        PaymentResponse response = paymentMapper.toResponse(payment);
-
+        PaymentResponse paymentResponse = paymentMapper.toResponse(payment);
+        ApiResponse<PaymentResponse> response = ApiResponse.success("Payment completed successfully",paymentResponse);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/payments/{paymentId}/failure")
-    public ResponseEntity<PaymentResponse> handlePaymentFailure( @PathVariable UUID paymentId ) {
+    public ResponseEntity<ApiResponse<PaymentResponse>> handlePaymentFailure( @PathVariable UUID paymentId ) {
 
         // Fetch payment using application-generated UUID
         Payment payment = paymentRepository.findById(paymentId)
@@ -95,8 +98,8 @@ public class PaymentController {
         paymentService.handlePaymentFailure( booking, payment);
 
         // Return updated payment response
-        PaymentResponse response = paymentMapper.toResponse(payment);
-
+        PaymentResponse paymentResponse = paymentMapper.toResponse(payment);
+        ApiResponse<PaymentResponse> response = ApiResponse.success("Payment failure processed",paymentResponse);
         return ResponseEntity.ok(response);
     }
 

@@ -1,6 +1,7 @@
 package com.moviebooking.controller;
 
 import com.moviebooking.domain.model.User;
+import com.moviebooking.dto.ApiResponse;
 import com.moviebooking.dto.UserRequest;
 import com.moviebooking.dto.UserResponse;
 import com.moviebooking.mapper.UserMapper;
@@ -30,17 +31,21 @@ public class UserController {
     }
 
     @PostMapping("/users/register")
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody UserRequest userRequest){
+    public ResponseEntity<ApiResponse<UserResponse>> register(@Valid @RequestBody UserRequest userRequest){
         User user = new User(  userRequest.getName(),userRequest.getEmail(),userRequest.getPhoneNumber() );
         User registeredUser = userService.registerUser(user);
+        UserResponse userResponse = userMapper.toResponse(registeredUser);
+        ApiResponse<UserResponse> response = ApiResponse.success("User registered successfully", userResponse);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(userMapper.toResponse(registeredUser));
+                .body(response);
 
     }
 
     @GetMapping("/users/{userId}")
-    public ResponseEntity<UserResponse> getUserById(@PathVariable UUID userId){
+    public ResponseEntity<ApiResponse<UserResponse>> getUserById(@PathVariable UUID userId){
         User user = userService.getUserById(userId);
-        return ResponseEntity.ok(userMapper.toResponse(user));
+        UserResponse userResponse = userMapper.toResponse(user);
+        ApiResponse<UserResponse> response = ApiResponse.success("User retrieved successfully", userResponse);
+        return ResponseEntity.ok(response);
     }
 }

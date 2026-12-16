@@ -2,10 +2,12 @@ package com.moviebooking.controller;
 
 import com.moviebooking.domain.model.Show;
 import com.moviebooking.domain.model.ShowSeat;
+import com.moviebooking.dto.ApiResponse;
 import com.moviebooking.dto.SeatAvailabilityResponse;
 import com.moviebooking.mapper.SeatAvailabilityMapper;
 import com.moviebooking.service.ShowSearchService;
 import com.moviebooking.service.ShowSeatAvailabilityService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,10 +39,12 @@ public class SeatAvailabilityController {
     }
 
     @GetMapping("/shows/{showId}/seats")
-    public List<SeatAvailabilityResponse> getAllSeats(@PathVariable UUID showId){
+    public ResponseEntity<ApiResponse<List<SeatAvailabilityResponse>>> getAllSeats(@PathVariable UUID showId){
         Show show = showSearchService.getShowById(showId);
         List<ShowSeat> showSeats = showSeatAvailabilityService.getSeatAvailability(show);
-        return showSeats.stream().map(seatAvailabilityMapper::toResponse).toList();
+        List<SeatAvailabilityResponse> seatAvailabilityResponses = showSeats.stream().map(seatAvailabilityMapper::toResponse).toList();
+        ApiResponse<List<SeatAvailabilityResponse>> response = ApiResponse.success("Seat availability retrieved successfully",seatAvailabilityResponses);
+        return ResponseEntity.ok(response);
     }
 
 }

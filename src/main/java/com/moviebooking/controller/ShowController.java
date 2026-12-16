@@ -1,9 +1,11 @@
 package com.moviebooking.controller;
 
 import com.moviebooking.domain.model.Show;
+import com.moviebooking.dto.ApiResponse;
 import com.moviebooking.dto.ShowResponse;
 import com.moviebooking.mapper.ShowMapper;
 import com.moviebooking.service.ShowSearchService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -30,14 +32,14 @@ public class ShowController {
     }
 
     @GetMapping("/shows")
-    public List<ShowResponse> getShows(
+    public ResponseEntity<ApiResponse<List<ShowResponse>>> getShows(
             @RequestParam(required = false) String movieTitle,
             @RequestParam(required = false) String city,
             @RequestParam(required = false) LocalDate date
             ){
         List<Show> shows = showSearchService.searchShows(movieTitle,city,date);
-        return shows.stream().map(showMapper::toResponse).toList();
+        List<ShowResponse> showResponses = shows.stream().map(showMapper::toResponse).toList();
+        ApiResponse<List<ShowResponse>> response = ApiResponse.success("Shows retrieved successfully",showResponses);
+        return ResponseEntity.ok(response);
     }
-
-
 }
