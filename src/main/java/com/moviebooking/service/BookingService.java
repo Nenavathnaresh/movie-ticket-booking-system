@@ -5,14 +5,24 @@ import com.moviebooking.domain.enums.BookingStatus;
 import com.moviebooking.domain.enums.PaymentStatus;
 import com.moviebooking.domain.enums.ShowSeatStatus;
 import com.moviebooking.domain.model.*;
-import org.springframework.cglib.core.Local;
+import com.moviebooking.repository.BookingRepository;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
+@Service
 public class BookingService {
+    private final BookingRepository bookingRepository;
 
-    public Booking createBooking( User user,  Show show,  List<ShowSeat> selectedSeats ) {
+    public BookingService(BookingRepository bookingRepository) {
+        if (bookingRepository == null){
+            throw new IllegalArgumentException("Booking repository can't be null");
+        }
+        this.bookingRepository = bookingRepository;
+    }
+
+    public Booking createBooking(User user, Show show, List<ShowSeat> selectedSeats ) {
         // Implementation
         if (user == null){
             throw new IllegalArgumentException("User can not be null");
@@ -57,7 +67,18 @@ public class BookingService {
 
             lockedSeats.add(showSeat);
         }
-        return new Booking(user, show, selectedSeats);
+
+        try {
+            Booking booking = new Booking(user, show, selectedSeats);
+            bookingRepository.save(booking);
+            return booking;
+        }catch (RuntimeException exception){
+            for (ShowSeat lockedSeat:lockedSeats){
+                lockedSeat.unlock(userId,now);
+            }
+            throw  exception;
+        }
+
     }
 
     public void confirmBooking(Booking booking, Payment payment, String transactionId) {
@@ -111,7 +132,6 @@ public class BookingService {
             payment.refund();
             booking.failBooking();
             return ;
-//            throw new IllegalStateException( "One or more selected seats are no longer available" );
         }
 
         // 5. Confirm all seats
@@ -207,7 +227,6 @@ public class BookingService {
 
         throw new IllegalStateException("Booking cannot be cancelled in its current state: " + booking.getStatus() );
     }
-
 
     public void handlePaymentFailure(Booking booking, Payment payment) {
 

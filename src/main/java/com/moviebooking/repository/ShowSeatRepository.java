@@ -8,6 +8,8 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class ShowSeatRepository {
@@ -18,6 +20,7 @@ public class ShowSeatRepository {
         }
         showSeats.add(showSeat);
     }
+
     public List<ShowSeat> findExpiredLockedSeats(LocalDateTime now){
         if (now == null) {
             throw new IllegalArgumentException("Current time cannot be null");
@@ -28,6 +31,7 @@ public class ShowSeatRepository {
                 .filter(showSeat -> !showSeat.getLockExpiryTime().isAfter(now))
                 .toList();
     }
+
     public boolean existsByShow(Show show) {
         if (show == null) {
             throw new IllegalArgumentException("Show cannot be null");
@@ -35,11 +39,29 @@ public class ShowSeatRepository {
 
         return showSeats.stream().anyMatch(showSeat -> showSeat.getShow().equals(show));
     }
+
     public void deleteByShow(Show show) {
         if (show == null) {
             throw new IllegalArgumentException("Show cannot be null");
         }
 
         showSeats.removeIf(showSeat -> showSeat.getShow().equals(show));
+    }
+
+    public List<ShowSeat> findByShow(Show show) {
+        if (show == null){
+            throw new IllegalArgumentException("Show can't be null");
+        }
+        return showSeats.stream().filter(showSeat -> showSeat.getShow().equals(show)).toList();
+    }
+
+    public Optional<ShowSeat> findById(UUID showSeatId) {
+        if (showSeatId == null) {
+            throw new IllegalArgumentException("ShowSeat ID cannot be null");
+        }
+
+        return showSeats.stream()
+                .filter(showSeat -> showSeat.getId().equals(showSeatId))
+                .findFirst();
     }
 }
