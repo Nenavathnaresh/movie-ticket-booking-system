@@ -1,10 +1,13 @@
 package com.moviebooking.controller;
 
+import com.moviebooking.domain.enums.BookingSortField;
 import com.moviebooking.domain.enums.BookingStatus;
+import com.moviebooking.domain.enums.SortDirection;
 import com.moviebooking.domain.model.*;
 import com.moviebooking.dto.ApiResponse;
 import com.moviebooking.dto.BookingRequest;
 import com.moviebooking.dto.BookingResponse;
+import com.moviebooking.dto.PageResponse;
 import com.moviebooking.exception.ResourceNotFoundException;
 import com.moviebooking.mapper.BookingMapper;
 import com.moviebooking.repository.PaymentRepository;
@@ -14,10 +17,12 @@ import com.moviebooking.service.BookingService;
 import com.moviebooking.service.ShowSearchService;
 import com.moviebooking.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -81,23 +86,54 @@ public class BookingController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/users/{userId}/bookings")
-    public ResponseEntity<ApiResponse<List<BookingResponse>>> getBookingByUserId(
-            @PathVariable UUID userId) {
 
+    @GetMapping("/users/{userId}/bookings")
+    public ResponseEntity<ApiResponse<PageResponse<BookingResponse>>> getBookingByUserId(
+            @PathVariable UUID userId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) BookingStatus status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+            @RequestParam(defaultValue = "BOOKING_TIME")
+            BookingSortField sortBy,
+
+            @RequestParam(defaultValue = "DESC")
+            SortDirection direction) {
+
+        // 1. Retrieve user
         User user = userService.getUserById(userId);
 
-        List<Booking> bookings = bookingSearchService.getUserBookings(user);
+        // 2. Retrieve paginated bookings
+        PageResponse<Booking> bookingPage =
+                bookingSearchService.getUserBookings( user, page, size, status, fromDate, toDate,sortBy, direction );
 
-        List<BookingResponse> bookingResponses = bookings.stream()
-                .map(bookingMapper::toResponse)
-                .toList();
+        // 3. Convert Booking entities into BookingResponse DTOs
+        List<BookingResponse> bookingResponses =
+                bookingPage.getContent()
+                        .stream()
+                        .map(bookingMapper::toResponse)
+                        .toList();
 
-        ApiResponse<List<BookingResponse>> response =
-                ApiResponse.success("User bookings retrieved successfully", bookingResponses);
+        // 4. Create paginated response DTO
+        PageResponse<BookingResponse> responsePage =
+                new PageResponse<>(
+                        bookingResponses,
+                        bookingPage.getCurrentPage(),
+                        bookingPage.getPageSize(),
+                        bookingPage.getTotalElements()
+                );
+
+        // 5. Wrap in ApiResponse
+        ApiResponse<PageResponse<BookingResponse>> response =
+                ApiResponse.success(
+                        "User bookings retrieved successfully",
+                        responsePage
+                );
 
         return ResponseEntity.ok(response);
     }
+
 
 
     @PostMapping("/bookings")
