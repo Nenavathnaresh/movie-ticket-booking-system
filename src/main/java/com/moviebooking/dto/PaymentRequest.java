@@ -1,21 +1,19 @@
 package com.moviebooking.dto;
 
 import com.moviebooking.domain.enums.PaymentMethod;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
 
 public class PaymentRequest {
+
+    @NotNull(message = "Booking ID is required")
     private final UUID bookingId;
+
+    @NotNull(message = "Payment method is required")
     private final PaymentMethod paymentMethod;
 
     public PaymentRequest(UUID bookingId, PaymentMethod paymentMethod) {
-        if (bookingId == null) {
-            throw new IllegalArgumentException("Booking ID cannot be null");
-        }
-        if (paymentMethod == null) {
-            throw new IllegalArgumentException("Payment method cannot be null");
-        }
-
         this.bookingId = bookingId;
         this.paymentMethod = paymentMethod;
     }

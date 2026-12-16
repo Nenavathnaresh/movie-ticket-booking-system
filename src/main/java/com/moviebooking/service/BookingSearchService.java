@@ -2,6 +2,7 @@ package com.moviebooking.service;
 
 import com.moviebooking.domain.model.Booking;
 import com.moviebooking.domain.model.User;
+import com.moviebooking.exception.AccessDeniedException;
 import com.moviebooking.exception.ResourceNotFoundException;
 import com.moviebooking.repository.BookingRepository;
 import org.springframework.stereotype.Service;
@@ -46,8 +47,10 @@ public class BookingSearchService {
         }
 
         Booking booking = bookingRepository.findById(bookingId).orElseThrow(() -> new ResourceNotFoundException("Booking not found with ID: " + bookingId));
-        if (!booking.getUser().getId().equals(user.getId())){
-            throw new IllegalStateException("You are not authorized to access this booking");
+        if (!booking.getUser().getId().equals(user.getId())) {
+            throw new AccessDeniedException(
+                    "You are not authorized to access this booking"
+            );
         }
         return booking;
     }

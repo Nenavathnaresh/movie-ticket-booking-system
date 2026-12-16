@@ -5,6 +5,7 @@ import com.moviebooking.dto.UserRequest;
 import com.moviebooking.dto.UserResponse;
 import com.moviebooking.mapper.UserMapper;
 import com.moviebooking.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,7 +30,7 @@ public class UserController {
     }
 
     @PostMapping("/users/register")
-    public ResponseEntity<UserResponse> register(@RequestBody UserRequest userRequest){
+    public ResponseEntity<UserResponse> register(@Valid @RequestBody UserRequest userRequest){
         User user = new User(  userRequest.getName(),userRequest.getEmail(),userRequest.getPhoneNumber() );
         User registeredUser = userService.registerUser(user);
         return ResponseEntity.status(HttpStatus.CREATED)
