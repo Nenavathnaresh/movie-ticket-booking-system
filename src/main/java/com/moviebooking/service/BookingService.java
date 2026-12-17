@@ -14,12 +14,19 @@ import java.util.*;
 @Service
 public class BookingService {
     private final BookingRepository bookingRepository;
+    private final TicketService ticketService;
 
-    public BookingService(BookingRepository bookingRepository) {
+    public BookingService(BookingRepository bookingRepository, TicketService ticketService) {
         if (bookingRepository == null){
             throw new IllegalArgumentException("Booking repository can't be null");
         }
+        if (ticketService == null) {
+            throw new IllegalArgumentException(
+                    "Ticket service can't be null");
+        }
+
         this.bookingRepository = bookingRepository;
+        this.ticketService = ticketService;
     }
 
     public Booking createBooking(User user, Show show, List<ShowSeat> selectedSeats ) {
@@ -165,6 +172,9 @@ public class BookingService {
 
         // 6. Confirm booking
         booking.confirmBooking();
+
+        // 7. Generate e-ticket after successful confirmation
+        ticketService.generateTicket(booking);
     }
 
     public void cancelBooking(Booking booking, Payment payment) {
@@ -180,6 +190,7 @@ public class BookingService {
                     .anyMatch(showSeat ->
                             showSeat.getStatus() != ShowSeatStatus.LOCKED
                                     || !Objects.equals(showSeat.getLockedBy(), userId)
+                                    || showSeat.getLockExpiryTime() == null
                                     || !showSeat.getLockExpiryTime().isAfter(now)
                     );
             if (invalidSeat){
@@ -218,10 +229,13 @@ public class BookingService {
                 throw new IllegalStateException("One or more seats cannot be released");
             }
             payment.refund();
+
             for (var showSeat : booking.getShowSeats()) {
                 showSeat.releaseBooking(userId);
             }
+
             booking.cancelBooking();
+            ticketService.cancelTicketForBooking(booking);
             return;
         }
 

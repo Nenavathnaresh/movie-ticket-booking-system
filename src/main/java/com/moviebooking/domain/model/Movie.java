@@ -23,10 +23,10 @@ public class Movie {
             throw new IllegalArgumentException("Movie genre cannot be null or empty");
         }
         this.id = UUID.randomUUID();
-        this.title = title;
+        this.title = title.trim();
         this.durationInMinutes = durationInMinutes;
-        this.language = language;
-        this.genre = genre;
+        this.language = language.trim();
+        this.genre = genre.trim();
     }
 
     public String getTitle() {
