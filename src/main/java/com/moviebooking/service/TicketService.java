@@ -1,5 +1,6 @@
 package com.moviebooking.service;
 
+import com.moviebooking.domain.enums.TicketStatus;
 import com.moviebooking.domain.model.Booking;
 import com.moviebooking.domain.model.Ticket;
 import com.moviebooking.exception.ResourceNotFoundException;
@@ -53,5 +54,18 @@ public class TicketService {
             throw new IllegalArgumentException("Booking cannot be null");
         }
         return ticketRepository.findByBooking(booking).orElseThrow(()->new ResourceNotFoundException("Ticket not found for booking ID " + booking.getId()));
+    }
+
+    public void cancelTicketForBooking(Booking booking) {
+        if (booking == null) {
+            throw new IllegalArgumentException("Booking cannot be null");
+        }
+
+        ticketRepository.findByBooking(booking)
+                .ifPresent(ticket -> {
+                    if (ticket.getStatus() == TicketStatus.ACTIVE) {
+                        ticket.cancelTicket();
+                    }
+                });
     }
 }

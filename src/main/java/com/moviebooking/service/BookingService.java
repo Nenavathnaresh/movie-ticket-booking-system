@@ -190,6 +190,7 @@ public class BookingService {
                     .anyMatch(showSeat ->
                             showSeat.getStatus() != ShowSeatStatus.LOCKED
                                     || !Objects.equals(showSeat.getLockedBy(), userId)
+                                    || showSeat.getLockExpiryTime() == null
                                     || !showSeat.getLockExpiryTime().isAfter(now)
                     );
             if (invalidSeat){
@@ -228,10 +229,13 @@ public class BookingService {
                 throw new IllegalStateException("One or more seats cannot be released");
             }
             payment.refund();
+
             for (var showSeat : booking.getShowSeats()) {
                 showSeat.releaseBooking(userId);
             }
+
             booking.cancelBooking();
+            ticketService.cancelTicketForBooking(booking);
             return;
         }
 
