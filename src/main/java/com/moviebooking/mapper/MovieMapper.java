@@ -1,6 +1,7 @@
 package com.moviebooking.mapper;
 
 import com.moviebooking.domain.model.Movie;
+import com.moviebooking.dto.MovieRequest;
 import com.moviebooking.dto.MovieResponse;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +19,19 @@ public class MovieMapper {
                 movie.getDurationInMinutes(),
                 movie.getLanguage(),
                 movie.getGenre()
+        );
+    }
+
+    public Movie toEntity(MovieRequest request) {
+        if (request == null){
+            throw new IllegalArgumentException("Request cannot be null");
+        }
+
+        return new Movie(
+                request.getTitle(),
+                request.getDurationInMinutes(),
+                request.getLanguage(),
+                request.getGenre()
         );
     }
 }
