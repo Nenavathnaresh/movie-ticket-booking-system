@@ -4,18 +4,12 @@ import com.moviebooking.domain.enums.BookingSortField;
 import com.moviebooking.domain.enums.BookingStatus;
 import com.moviebooking.domain.enums.SortDirection;
 import com.moviebooking.domain.model.*;
-import com.moviebooking.dto.ApiResponse;
-import com.moviebooking.dto.BookingRequest;
-import com.moviebooking.dto.BookingResponse;
-import com.moviebooking.dto.PageResponse;
+import com.moviebooking.dto.*;
 import com.moviebooking.exception.ResourceNotFoundException;
 import com.moviebooking.mapper.BookingMapper;
 import com.moviebooking.repository.PaymentRepository;
 import com.moviebooking.repository.ShowSeatRepository;
-import com.moviebooking.service.BookingSearchService;
-import com.moviebooking.service.BookingService;
-import com.moviebooking.service.ShowSearchService;
-import com.moviebooking.service.UserService;
+import com.moviebooking.service.*;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -36,8 +30,9 @@ public class BookingController {
     private final ShowSearchService showSearchService;
     private final ShowSeatRepository showSeatRepository;
     private final PaymentRepository paymentRepository;
+    private final BookingDetailsService bookingDetailsService;
 
-    public BookingController(BookingSearchService bookingSearchService, UserService userService, BookingMapper bookingMapper,
+    public BookingController(BookingSearchService bookingSearchService, UserService userService, BookingMapper bookingMapper, BookingDetailsService bookingDetailsService,
     BookingService bookingService, ShowSearchService showSearchService, ShowSeatRepository showSeatRepository, PaymentRepository paymentRepository
     ) {
         if (bookingSearchService == null) {
@@ -61,6 +56,9 @@ public class BookingController {
         if (paymentRepository == null) {
             throw new IllegalArgumentException("PaymentRepository can't be null");
         }
+        if (bookingDetailsService == null) {
+            throw new IllegalArgumentException("BookingDetailsService can't be null");
+        }
         this.bookingSearchService = bookingSearchService;
         this.userService = userService;
         this.bookingMapper = bookingMapper;
@@ -68,6 +66,7 @@ public class BookingController {
         this.showSearchService = showSearchService;
         this.showSeatRepository = showSeatRepository;
         this.paymentRepository = paymentRepository;
+        this.bookingDetailsService = bookingDetailsService;
     }
 
     @GetMapping("/users/{userId}/bookings/{bookingId}")
@@ -197,6 +196,33 @@ public class BookingController {
 
         ApiResponse<BookingResponse> response =
                 ApiResponse.success("Booking cancelled successfully", bookingResponse);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/users/{userId}/bookings/{bookingId}/details")
+    public ResponseEntity<ApiResponse<BookingDetailsResponse>>
+    getBookingDetails(
+            @PathVariable UUID userId,
+            @PathVariable UUID bookingId
+    ) {
+
+        // 1. Retrieve user
+        User user = userService.getUserById(userId);
+
+        // 2. Retrieve detailed booking response
+        BookingDetailsResponse bookingDetails =
+                bookingDetailsService.getBookingDetails(
+                        bookingId,
+                        user
+                );
+
+        // 3. Wrap response
+        ApiResponse<BookingDetailsResponse> response =
+                ApiResponse.success(
+                        "Booking details retrieved successfully",
+                        bookingDetails
+                );
 
         return ResponseEntity.ok(response);
     }
