@@ -1,5 +1,6 @@
 package com.moviebooking.service;
 
+import com.moviebooking.domain.enums.ShowSeatStatus;
 import com.moviebooking.domain.model.Show;
 import com.moviebooking.domain.model.ShowSeat;
 import com.moviebooking.repository.ShowSeatRepository;
@@ -24,5 +25,16 @@ public class ShowSeatAvailabilityService {
             throw new IllegalArgumentException("Show can't be null");
         }
         return showSeatRepository.findByShow(show);
+    }
+
+    public List<ShowSeat> getAvailableSeats(Show show) {
+        if (show == null) {
+            throw new IllegalArgumentException("Show cannot be null");
+        }
+
+        return showSeatRepository.findByShow(show)
+                .stream()
+                .filter(showSeat -> showSeat.getStatus() == ShowSeatStatus.AVAILABLE)
+                .toList();
     }
 }
