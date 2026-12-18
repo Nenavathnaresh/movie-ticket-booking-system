@@ -51,7 +51,7 @@ public class BookingService {
             }
         }
         if (selectedSeats.stream()
-                .anyMatch(showSeat -> !show.equals(showSeat.getShow()))) {
+                .anyMatch(showSeat -> !show.getId().equals(showSeat.getShow().getId()))) {
             throw new IllegalArgumentException(
                     "All selected seats must belong to the requested show"
             );
@@ -65,9 +65,10 @@ public class BookingService {
             boolean locked = showSeat.lock( userId, now, lockDurationInMinutes );
 
             if (!locked) {
-                // Rollback previously locked seats
-                for (ShowSeat lockedSeat: lockedSeats){
-                    lockedSeat.unlock(userId,now);
+                LocalDateTime rollbackTime = LocalDateTime.now();
+
+                for (ShowSeat lockedSeat : lockedSeats) {
+                    lockedSeat.unlock(userId, rollbackTime);
                 }
                 throw new IllegalStateException( "One or more selected seats are unavailable" );
             }
