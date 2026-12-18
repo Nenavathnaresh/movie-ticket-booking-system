@@ -58,8 +58,5 @@ public class ShowManagementService {
             }
             throw exception;
         }
-
-
-
     }
 }
