@@ -6,11 +6,13 @@ import com.moviebooking.domain.model.ShowSeat;
 import com.moviebooking.repository.SeatRepository;
 import com.moviebooking.repository.ShowSeatRepository;
 import com.moviebooking.strategy.SeatPricingStrategy;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+@Service
 public class ShowSeatGenerationService {
 
     private final SeatRepository seatRepository;

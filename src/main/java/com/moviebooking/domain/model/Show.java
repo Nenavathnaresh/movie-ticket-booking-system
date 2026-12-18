@@ -20,6 +20,9 @@ public class Show {
         if (startTime == null){
             throw new IllegalArgumentException("Show start cannot be null");
         }
+        if (!startTime.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Show start time must be in the future");
+        }
         this.id = UUID.randomUUID();
         this.movie = movie;
         this.screen = screen;

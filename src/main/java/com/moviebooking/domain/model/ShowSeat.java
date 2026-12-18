@@ -11,7 +11,6 @@ public class ShowSeat {
     private final BigDecimal price;
     private final Show show;
     private final Seat seat;
-
     private ShowSeatStatus status;
     private UUID lockedBy;
     private UUID bookedBy;
@@ -28,6 +27,10 @@ public class ShowSeat {
 
         if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("ShowSeat price must be greater than zero");
+        }
+
+        if (!seat.getScreen().getId().equals(show.getScreen().getId())) {
+            throw new IllegalArgumentException("Seat must belong to the screen associated with the show" );
         }
 
         this.id = UUID.randomUUID();
@@ -58,7 +61,9 @@ public class ShowSeat {
             return false;
         }
 
-        if (status == ShowSeatStatus.LOCKED && lockExpiryTime.isAfter(now)) {
+        if (status == ShowSeatStatus.LOCKED
+                && lockExpiryTime != null
+                && lockExpiryTime.isAfter(now)) {
             return false;
         }
 
@@ -120,17 +125,14 @@ public class ShowSeat {
     }
 
     public synchronized boolean releaseBooking(UUID userId) {
-        // Validate userId
         if (userId == null){
-            throw new IllegalArgumentException("User ID can not be null");
+            throw new IllegalArgumentException("User ID cannot be null");
         }
 
-        // Check whether seat is BOOKED
         if (status != ShowSeatStatus.BOOKED) {
             return false;
         }
 
-        // Verify bookedBy matches userId
         if (!userId.equals(bookedBy)){
             return false;
         }

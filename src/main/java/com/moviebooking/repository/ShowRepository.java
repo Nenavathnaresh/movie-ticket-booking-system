@@ -3,7 +3,6 @@ package com.moviebooking.repository;
 import com.moviebooking.domain.model.Movie;
 import com.moviebooking.domain.model.Screen;
 import com.moviebooking.domain.model.Show;
-import com.moviebooking.domain.model.User;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -20,6 +19,23 @@ public class ShowRepository {
         if (show == null){
             throw new IllegalArgumentException("Show cannot be null");
         }
+        boolean alreadyExists = shows.stream().anyMatch(existingShow-> existingShow.getId().equals(show.getId()));
+        if (alreadyExists){
+            throw new IllegalArgumentException("Show already exists");
+        }
+        boolean hasScheduleConflict = shows.stream().anyMatch(existingShow ->
+                existingShow.getScreen().getId().equals(show.getScreen().getId())
+                        &&
+                        existingShow.getStartTime().isBefore(show.getEndTime())
+                        &&
+                        existingShow.getEndTime().isAfter(show.getStartTime())
+        );
+
+        if (hasScheduleConflict) {
+            throw new IllegalStateException(
+                    "Another show is already scheduled during this time on the same screen"
+            );
+        }
         shows.add(show);
     }
 
@@ -27,7 +43,7 @@ public class ShowRepository {
         if (screen == null){
             throw new IllegalArgumentException("screen cannot be null");
         }
-        return shows.stream().filter(show -> show.getScreen().equals(screen)).toList();
+        return shows.stream().filter(show -> show.getScreen().getId().equals(screen.getId())).toList();
     }
 
     public void delete(Show show) {
@@ -44,16 +60,16 @@ public class ShowRepository {
 
     public Optional<Show> findById(UUID showId){
         if (showId == null){
-            throw new IllegalArgumentException("ShowId ID can't be null");
+            throw new IllegalArgumentException("ShowId ID cannot be null");
         }
-        return shows.stream().filter(user -> user.getId().equals(showId)).findFirst();
+        return shows.stream().filter(show -> show.getId().equals(showId)).findFirst();
     }
 
     public List<Show> findByMovie(Movie movie){
         if (movie == null){
             throw new IllegalArgumentException("Movie can not be null");
         }
-        return  shows.stream().filter(show -> show.getMovie().equals(movie)).toList();
+        return  shows.stream().filter(show -> show.getMovie().getId().equals(movie.getId())).toList();
     }
     public List<Show> findByDate(LocalDate date){
         if (date == null){
