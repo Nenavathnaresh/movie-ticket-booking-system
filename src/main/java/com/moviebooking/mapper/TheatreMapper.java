@@ -3,25 +3,26 @@ package com.moviebooking.mapper;
 import com.moviebooking.domain.model.Theatre;
 import com.moviebooking.dto.TheatreRequest;
 import com.moviebooking.dto.TheatreResponse;
+import com.moviebooking.persistence.entity.TheatreEntity;
 import org.springframework.stereotype.Component;
 
 @Component
 public class TheatreMapper {
 
-    public Theatre toEntity(TheatreRequest request) {
+    public TheatreEntity toEntity(TheatreRequest request) {
 
         if (request == null){
             throw new IllegalArgumentException("Request cannot be null");
         }
 
-        return new Theatre(
+        return new TheatreEntity(
                 request.getName(),
                 request.getCity(),
                 request.getAddress()
         );
     }
 
-    public TheatreResponse toResponse(Theatre theatre) {
+    public TheatreResponse toResponse(TheatreEntity theatre) {
 
         if (theatre == null){
             throw new IllegalArgumentException("Theatre cannot be null");

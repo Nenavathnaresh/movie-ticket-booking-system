@@ -2,12 +2,13 @@ package com.moviebooking.mapper;
 
 import com.moviebooking.domain.model.ShowSeat;
 import com.moviebooking.dto.SeatAvailabilityResponse;
+import com.moviebooking.persistence.entity.ShowSeatEntity;
 import org.springframework.stereotype.Component;
 
 @Component
 public class SeatAvailabilityMapper {
 
-    public SeatAvailabilityResponse toResponse(ShowSeat showSeat){
+    public SeatAvailabilityResponse toResponse(ShowSeatEntity showSeat){
         if (showSeat == null){
             throw new IllegalArgumentException("ShowSeat can't be null");
         }

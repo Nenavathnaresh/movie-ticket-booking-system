@@ -38,13 +38,13 @@ public class SeatAvailabilityController {
         this.showSearchService = showSearchService;
     }
 
-    @GetMapping("/shows/{showId}/seats")
-    public ResponseEntity<ApiResponse<List<SeatAvailabilityResponse>>> getAllSeats(@PathVariable UUID showId){
-        Show show = showSearchService.getShowById(showId);
-        List<ShowSeat> showSeats = showSeatAvailabilityService.getSeatAvailability(show);
-        List<SeatAvailabilityResponse> seatAvailabilityResponses = showSeats.stream().map(seatAvailabilityMapper::toResponse).toList();
-        ApiResponse<List<SeatAvailabilityResponse>> response = ApiResponse.success("Seat availability retrieved successfully",seatAvailabilityResponses);
-        return ResponseEntity.ok(response);
-    }
+//    @GetMapping("/shows/{showId}/seats")
+//    public ResponseEntity<ApiResponse<List<SeatAvailabilityResponse>>> getAllSeats(@PathVariable UUID showId){
+//        Show show = showSearchService.getShowById(showId);
+//        List<ShowSeat> showSeats = showSeatAvailabilityService.getSeatAvailability(show);
+//        List<SeatAvailabilityResponse> seatAvailabilityResponses = showSeats.stream().map(seatAvailabilityMapper::toResponse).toList();
+//        ApiResponse<List<SeatAvailabilityResponse>> response = ApiResponse.success("Seat availability retrieved successfully",seatAvailabilityResponses);
+//        return ResponseEntity.ok(response);
+//    }
 
 }

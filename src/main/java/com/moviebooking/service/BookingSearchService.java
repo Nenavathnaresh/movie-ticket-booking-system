@@ -3,13 +3,19 @@ package com.moviebooking.service;
 import com.moviebooking.domain.enums.BookingSortField;
 import com.moviebooking.domain.enums.BookingStatus;
 import com.moviebooking.domain.enums.SortDirection;
-import com.moviebooking.domain.model.Booking;
-import com.moviebooking.domain.model.User;
 import com.moviebooking.dto.PageResponse;
 import com.moviebooking.exception.AccessDeniedException;
 import com.moviebooking.exception.ResourceNotFoundException;
-import com.moviebooking.repository.BookingRepository;
+import com.moviebooking.persistence.entity.BookingEntity;
+import com.moviebooking.persistence.entity.UserEntity;
+import com.moviebooking.persistence.repository.BookingJpaRepository;
+import com.moviebooking.persistence.specification.BookingSpecification;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,105 +24,121 @@ import java.util.UUID;
 
 @Service
 public class BookingSearchService {
-    private final BookingRepository bookingRepository;
-    public BookingSearchService(BookingRepository bookingRepository) {
-        if (bookingRepository == null){
-            throw new IllegalArgumentException("Booking Repository can not be null");
+
+    private final BookingJpaRepository bookingJpaRepository;
+
+    public BookingSearchService(
+            BookingJpaRepository bookingJpaRepository
+    ) {
+        if (bookingJpaRepository == null) {
+            throw new IllegalArgumentException(
+                    "Booking repository cannot be null"
+            );
         }
-        this.bookingRepository = bookingRepository;
+
+        this.bookingJpaRepository = bookingJpaRepository;
     }
 
-    public List<Booking> getUserBookings(User user){
-        if (user == null){
-            throw new IllegalArgumentException("User can't be null");
+    @Transactional(readOnly = true)
+    public List<BookingEntity> getUserBookings(UserEntity user) {
+
+        if (user == null) {
+            throw new IllegalArgumentException(
+                    "User cannot be null"
+            );
         }
-        return bookingRepository.findByUser(user);
+
+        return bookingJpaRepository.findByUser_Id(user.getId());
     }
 
-    public List<Booking> getAllBookings(){
-        return bookingRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<BookingEntity> getAllBookings() {
+        return bookingJpaRepository.findAll();
     }
 
-    public Booking getBookingById(UUID bookingId){
-        if (bookingId == null){
-            throw new IllegalArgumentException("Booking ID can't be null");
+    @Transactional(readOnly = true)
+    public BookingEntity getBookingById(UUID bookingId) {
+
+        if (bookingId == null) {
+            throw new IllegalArgumentException(
+                    "Booking ID cannot be null"
+            );
         }
-        return bookingRepository.findById(bookingId).orElseThrow(()-> new ResourceNotFoundException("Booking not found with ID: " + bookingId));
+
+        return bookingJpaRepository.findById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Booking not found with ID: " + bookingId
+                ));
     }
 
-    public Booking getUserBooking(UUID bookingId, User user){
-        if (bookingId == null){
-            throw new IllegalArgumentException("Booking ID can't be null");
-        }
-        if (user == null){
-            throw new IllegalArgumentException("User can't be null");
+    @Transactional(readOnly = true)
+    public BookingEntity getUserBooking(
+            UUID bookingId,
+            UserEntity user
+    ) {
+
+        if (bookingId == null) {
+            throw new IllegalArgumentException(
+                    "Booking ID cannot be null"
+            );
         }
 
-        Booking booking = bookingRepository.findById(bookingId).orElseThrow(() -> new ResourceNotFoundException("Booking not found with ID: " + bookingId));
+        if (user == null) {
+            throw new IllegalArgumentException(
+                    "User cannot be null"
+            );
+        }
+
+        BookingEntity booking = getBookingById(bookingId);
+
         if (!booking.getUser().getId().equals(user.getId())) {
             throw new AccessDeniedException(
                     "You are not authorized to access this booking"
             );
         }
+
         return booking;
     }
 
-
-    public PageResponse<Booking> getUserBookings(
-            User user, int currentPage, int pageSize) {
-
-        // No status filter: retrieve all bookings.
-        return getUserBookings(user, currentPage, pageSize, null);
-    }
-
-    public PageResponse<Booking> getUserBookings(
-            User user,
+    // Pagination without status filter
+    @Transactional(readOnly = true)
+    public PageResponse<BookingEntity> getUserBookings(
+            UserEntity user,
             int currentPage,
-            int pageSize,
-            BookingStatus status) {
-
-        if (user == null) {
-            throw new IllegalArgumentException("User can't be null");
-        }
-
-        if (currentPage < 0) {
-            throw new IllegalArgumentException("Page cannot be negative");
-        }
-
-        if (pageSize <= 0) {
-            throw new IllegalArgumentException(
-                    "Page size must be greater than zero");
-        }
-
-        long totalElements;
-        List<Booking> bookings;
-
-        if (status == null) {
-            // Without status filter
-            totalElements = bookingRepository.countByUser(user);
-
-            bookings = bookingRepository.findByUserAndPagination(
-                    user, currentPage, pageSize);
-        } else {
-            // With status filter
-            totalElements = bookingRepository.countByUserAndStatus(
-                    user, status);
-
-            bookings = bookingRepository.findByUserAndStatusAndPagination(
-                    user, status, currentPage, pageSize);
-        }
-
-        return new PageResponse<>(
-                bookings,
+            int pageSize
+    ) {
+        return getUserBookings(
+                user,
                 currentPage,
                 pageSize,
-                totalElements
+                null
         );
     }
 
+    // Pagination with optional status filter
+    @Transactional(readOnly = true)
+    public PageResponse<BookingEntity> getUserBookings(
+            UserEntity user,
+            int currentPage,
+            int pageSize,
+            BookingStatus status
+    ) {
+        return getUserBookings(
+                user,
+                currentPage,
+                pageSize,
+                status,
+                null,
+                null,
+                BookingSortField.BOOKING_TIME,
+                SortDirection.DESC
+        );
+    }
 
-    public PageResponse<Booking> getUserBookings(
-            User user,
+    // Pagination with status, date range and sorting
+    @Transactional(readOnly = true)
+    public PageResponse<BookingEntity> getUserBookings(
+            UserEntity user,
             int currentPage,
             int pageSize,
             BookingStatus status,
@@ -125,8 +147,18 @@ public class BookingSearchService {
             BookingSortField sortBy,
             SortDirection direction
     ) {
+
+        // 1. Validate inputs
         if (user == null) {
-            throw new IllegalArgumentException("User can't be null");
+            throw new IllegalArgumentException(
+                    "User cannot be null"
+            );
+        }
+
+        if (user.getId() == null) {
+            throw new IllegalArgumentException(
+                    "User ID cannot be null"
+            );
         }
 
         if (currentPage < 0) {
@@ -148,7 +180,7 @@ public class BookingSearchService {
             );
         }
 
-        // Apply default sorting
+        // 2. Apply default sorting
         if (sortBy == null) {
             sortBy = BookingSortField.BOOKING_TIME;
         }
@@ -157,42 +189,61 @@ public class BookingSearchService {
             direction = SortDirection.DESC;
         }
 
-        // Convert calendar dates into an inclusive date range
+        // 3. Convert dates into a time range
         LocalDateTime startDateTime =
-                fromDate == null ? null : fromDate.atStartOfDay();
+                fromDate == null
+                        ? null
+                        : fromDate.atStartOfDay();
 
         LocalDateTime endDateTime =
-                toDate == null ? null : toDate.plusDays(1).atStartOfDay();
+                toDate == null
+                        ? null
+                        : toDate.plusDays(1).atStartOfDay();
 
-        // Retrieve total matching bookings
-        long totalElements =
-                bookingRepository.countByUserAndFilters(
-                        user,
-                        status,
-                        startDateTime,
-                        endDateTime
-                );
+        // 4. Map allowed sort fields to entity properties
+        String sortProperty = switch (sortBy) {
+            case BOOKING_TIME -> "bookingTime";
+            case TOTAL_AMOUNT -> "totalAmount";
+            case STATUS -> "status";
+        };
 
-        // Retrieve sorted and paginated bookings
-        List<Booking> bookings =
-                bookingRepository.findByUserAndFilters(
-                        user,
-                        status,
-                        startDateTime,
-                        endDateTime,
-                        currentPage,
-                        pageSize,
-                        sortBy,
-                        direction
-                );
+        Sort.Direction sortDirection =
+                direction == SortDirection.ASC
+                        ? Sort.Direction.ASC
+                        : Sort.Direction.DESC;
 
-        return new PageResponse<>(
-                bookings,
+        // Add ID as a tie-breaker for consistent pagination
+        Sort sort = Sort.by(sortDirection, sortProperty)
+                .and(Sort.by(Sort.Direction.DESC, "id"));
+
+        // 5. Create pageable request
+        PageRequest pageable = PageRequest.of(
                 currentPage,
                 pageSize,
-                totalElements
+                sort
+        );
+
+        // 6. Build database filters
+        var specification = BookingSpecification.withFilters(
+                user.getId(),
+                status,
+                startDateTime,
+                endDateTime
+        );
+
+        // 7. Execute database pagination and filtering
+        Page<BookingEntity> bookingPage =
+                bookingJpaRepository.findAll(
+                        specification,
+                        pageable
+                );
+
+        // 8. Return existing API pagination structure
+        return new PageResponse<>(
+                bookingPage.getContent(),
+                currentPage,
+                pageSize,
+                bookingPage.getTotalElements()
         );
     }
-
-
 }

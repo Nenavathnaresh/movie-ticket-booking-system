@@ -1,42 +1,43 @@
 package com.moviebooking.service;
 
-import com.moviebooking.domain.model.Booking;
-import com.moviebooking.domain.model.User;
+import com.moviebooking.persistence.entity.UserEntity;
 import com.moviebooking.dto.BookingDetailsResponse;
-import com.moviebooking.exception.ResourceNotFoundException;
 import com.moviebooking.mapper.BookingDetailsMapper;
-import com.moviebooking.repository.BookingRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
 public class BookingDetailsService {
-    private final BookingRepository bookingRepository;
+
     private final BookingDetailsMapper bookingDetailsMapper;
     private final BookingSearchService bookingSearchService;
 
-    public BookingDetailsService(BookingRepository bookingRepository, BookingDetailsMapper bookingDetailsMapper, BookingSearchService bookingSearchService) {
-        this.bookingRepository = bookingRepository;
-        this.bookingDetailsMapper = bookingDetailsMapper;
-        this.bookingSearchService = bookingSearchService;
+    public BookingDetailsService(
+            BookingDetailsMapper bookingDetailsMapper,
+            BookingSearchService bookingSearchService
+    ) {
+        this.bookingDetailsMapper = Objects.requireNonNull(bookingDetailsMapper);
+        this.bookingSearchService = Objects.requireNonNull(bookingSearchService);
     }
 
+    @Transactional(readOnly = true)
     public BookingDetailsResponse getBookingDetails(
             UUID bookingId,
-            User user
+            UserEntity user
     ) {
-
-        if (bookingId == null){
-            throw new IllegalArgumentException("BookingId can not be null");
-        }
-        if (user == null){
-            throw new IllegalArgumentException("user can not be null");
+        if (bookingId == null) {
+            throw new IllegalArgumentException("BookingId cannot be null");
         }
 
-        Booking booking = bookingSearchService.getUserBooking(bookingId,user);
+        if (user == null) {
+            throw new IllegalArgumentException("User cannot be null");
+        }
+
+        var booking = bookingSearchService.getUserBooking(bookingId, user);
 
         return bookingDetailsMapper.toResponse(booking);
-
     }
 }

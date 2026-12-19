@@ -1,67 +1,120 @@
+
 package com.moviebooking.service;
 
 import com.moviebooking.domain.enums.TicketStatus;
-import com.moviebooking.domain.model.Booking;
-import com.moviebooking.domain.model.Ticket;
 import com.moviebooking.exception.ResourceNotFoundException;
-import com.moviebooking.repository.TicketRepository;
+import com.moviebooking.persistence.entity.BookingEntity;
+import com.moviebooking.persistence.entity.TicketEntity;
+import com.moviebooking.persistence.repository.TicketJpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
 @Service
 public class TicketService {
-    private final TicketRepository ticketRepository;
 
-    public TicketService(TicketRepository ticketRepository) {
-        if (ticketRepository == null){
-            throw new IllegalArgumentException("Ticket Repository can't be null");
+    private final TicketJpaRepository ticketJpaRepository;
+
+    public TicketService(TicketJpaRepository ticketJpaRepository) {
+        if (ticketJpaRepository == null) {
+            throw new IllegalArgumentException(
+                    "Ticket repository can't be null"
+            );
         }
-        this.ticketRepository = ticketRepository;
+
+        this.ticketJpaRepository = ticketJpaRepository;
     }
 
-    public Ticket generateTicket(Booking booking) {
+    @Transactional
+    public TicketEntity generateTicket(BookingEntity booking) {
+
         if (booking == null) {
-            throw new IllegalArgumentException("Booking cannot be null");
+            throw new IllegalArgumentException(
+                    "Booking cannot be null"
+            );
         }
 
-        if (ticketRepository.findByBooking(booking).isPresent()) {
-            throw new IllegalStateException( "Ticket already exists for this booking" );
+        if (booking.getId() == null) {
+            throw new IllegalArgumentException(
+                    "Persisted booking is required"
+            );
         }
 
-        Ticket ticket = new Ticket(booking);
-        ticketRepository.save(ticket);
+        if (ticketJpaRepository.existsByBooking_Id(booking.getId())) {
+            throw new IllegalStateException(
+                    "Ticket already exists for this booking"
+            );
+        }
 
-        return ticket;
+        TicketEntity ticket = new TicketEntity(booking);
+
+        return ticketJpaRepository.save(ticket);
     }
 
-    public Ticket getTicketById(UUID ticketId){
-        if (ticketId == null){
-            throw new IllegalArgumentException("Ticket ID cannot be null");
+    @Transactional(readOnly = true)
+    public TicketEntity getTicketById(UUID ticketId) {
+
+        if (ticketId == null) {
+            throw new IllegalArgumentException(
+                    "Ticket ID cannot be null"
+            );
         }
-        return ticketRepository.findById(ticketId).orElseThrow(()->new ResourceNotFoundException("Ticket not found with ID " + ticketId));
+
+        return ticketJpaRepository.findWithBookingById(ticketId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Ticket not found with ID " + ticketId
+                        )
+                );
     }
 
-    public Ticket getTicketByNumber(String ticketNumber){
-        if (ticketNumber == null || ticketNumber.isBlank()){
-            throw new IllegalArgumentException("Ticket number cannot be null or blank");
+    @Transactional(readOnly = true)
+    public TicketEntity getTicketByNumber(String ticketNumber) {
+
+        if (ticketNumber == null || ticketNumber.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Ticket number cannot be null or blank"
+            );
         }
-        return ticketRepository.findByTicketNumber(ticketNumber).orElseThrow(()->new ResourceNotFoundException("Ticket not found with number " + ticketNumber));
+
+        return ticketJpaRepository
+                .findByTicketNumberIgnoreCase(ticketNumber.trim())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Ticket not found with number " + ticketNumber
+                        )
+                );
     }
 
-    public Ticket getTicketByBooking(Booking booking){
-        if (booking == null){
-            throw new IllegalArgumentException("Booking cannot be null");
+    @Transactional(readOnly = true)
+    public TicketEntity getTicketByBooking(BookingEntity booking) {
+
+        if (booking == null || booking.getId() == null) {
+            throw new IllegalArgumentException(
+                    "Persisted booking is required"
+            );
         }
-        return ticketRepository.findByBooking(booking).orElseThrow(()->new ResourceNotFoundException("Ticket not found for booking ID " + booking.getId()));
+
+        return ticketJpaRepository.findByBooking_Id(booking.getId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Ticket not found for booking ID "
+                                        + booking.getId()
+                        )
+                );
     }
 
-    public void cancelTicketForBooking(Booking booking) {
-        if (booking == null) {
-            throw new IllegalArgumentException("Booking cannot be null");
+    @Transactional
+    public void cancelTicketForBooking(BookingEntity booking) {
+
+        if (booking == null || booking.getId() == null) {
+            throw new IllegalArgumentException(
+                    "Persisted booking is required"
+            );
         }
 
-        ticketRepository.findByBooking(booking)
+        ticketJpaRepository.findByBooking_Id(booking.getId())
                 .ifPresent(ticket -> {
                     if (ticket.getStatus() == TicketStatus.ACTIVE) {
                         ticket.cancelTicket();

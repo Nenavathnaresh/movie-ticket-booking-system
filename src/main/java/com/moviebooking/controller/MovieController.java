@@ -2,12 +2,12 @@ package com.moviebooking.controller;
 
 import com.moviebooking.domain.enums.MovieSortField;
 import com.moviebooking.domain.enums.SortDirection;
-import com.moviebooking.domain.model.Movie;
 import com.moviebooking.dto.ApiResponse;
 import com.moviebooking.dto.MovieRequest;
 import com.moviebooking.dto.MovieResponse;
 import com.moviebooking.dto.PageResponse;
 import com.moviebooking.mapper.MovieMapper;
+import com.moviebooking.persistence.entity.MovieEntity;
 import com.moviebooking.service.MovieSearchService;
 import com.moviebooking.service.MovieService;
 import jakarta.validation.Valid;
@@ -26,32 +26,35 @@ public class MovieController {
     private final MovieService movieService;
     private final MovieMapper movieMapper;
 
-    public MovieController(MovieSearchService movieSearchService, MovieMapper movieMapper, MovieService movieService) {
-        if (movieSearchService == null){
-            throw new IllegalArgumentException("MovieSearchService cannot be null");
-        }
-        if (movieMapper == null){
-            throw new IllegalArgumentException("MovieMapper cannot be null");
-        }
-        if (movieService == null){
-            throw new IllegalArgumentException("MovieService cannot be null");
-        }
+    public MovieController( MovieSearchService movieSearchService, MovieMapper movieMapper,
+            MovieService movieService) {
         this.movieSearchService = movieSearchService;
         this.movieService = movieService;
         this.movieMapper = movieMapper;
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<MovieResponse>> addMovie( @Valid @RequestBody MovieRequest request ) {
-        Movie savedMovie = movieService.addMovie(movieMapper.toEntity(request));
+    public ResponseEntity<ApiResponse<MovieResponse>> addMovie(
+            @Valid @RequestBody MovieRequest request
+    ) {
+        MovieEntity movie = movieMapper.toEntity(request);
+
+        MovieEntity savedMovie = movieService.addMovie(movie);
+
         MovieResponse movieResponse = movieMapper.toResponse(savedMovie);
-        ApiResponse<MovieResponse> response = ApiResponse.success("Movie added successfully", movieResponse);
+
+        ApiResponse<MovieResponse> response =
+                ApiResponse.success(
+                        "Movie added successfully",
+                        movieResponse
+                );
+
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<MovieResponse>>> getMovies( ) {
-        List<Movie>  movies = movieService.getAllMovies();
+        List<MovieEntity>  movies = movieService.getAllMovies();
         List<MovieResponse> movieResponse = movies.stream().map(movieMapper::toResponse).toList();
         ApiResponse<List<MovieResponse>> response = ApiResponse.success("Movies retrieved successfully", movieResponse);
         return ResponseEntity.ok(response);
@@ -59,7 +62,7 @@ public class MovieController {
 
     @GetMapping("/{movieId}")
     public ResponseEntity<ApiResponse<MovieResponse>> getMovieById(@PathVariable UUID movieId) {
-        Movie  movie = movieService.getMovieById(movieId);
+        MovieEntity  movie = movieService.getMovieById(movieId);
         MovieResponse movieResponse = movieMapper.toResponse(movie);
         ApiResponse<MovieResponse> response = ApiResponse.success("Movie retrieved by id successfully", movieResponse);
         return ResponseEntity.ok(response);
@@ -67,7 +70,7 @@ public class MovieController {
 
     @GetMapping("/title/{title}")
     public ResponseEntity<ApiResponse<MovieResponse>> getMovieByTitle(@PathVariable String title) {
-        Movie  movie = movieService.getMovieByTitle(title);
+        MovieEntity  movie = movieService.getMovieByTitle(title);
         MovieResponse movieResponse = movieMapper.toResponse(movie);
         ApiResponse<MovieResponse> response = ApiResponse.success("Movie retrieved by title successfully", movieResponse);
         return ResponseEntity.ok(response);
@@ -86,7 +89,7 @@ public class MovieController {
             @RequestParam(defaultValue = "10") int size
     ) {
 
-        PageResponse<Movie> moviePage =
+        PageResponse<MovieEntity> moviePage =
                 movieSearchService.searchMoviesWithPagination(
                         title,
                         language,

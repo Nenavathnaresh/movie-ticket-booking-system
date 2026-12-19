@@ -1,6 +1,7 @@
+
 package com.moviebooking.mapper;
 
-import com.moviebooking.domain.model.Movie;
+import com.moviebooking.persistence.entity.MovieEntity;
 import com.moviebooking.dto.MovieRequest;
 import com.moviebooking.dto.MovieResponse;
 import org.springframework.stereotype.Component;
@@ -8,9 +9,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class MovieMapper {
 
-    public MovieResponse toResponse(Movie movie){
-        if (movie == null){
-            throw new IllegalArgumentException("Movie can not be null");
+    public MovieResponse toResponse(MovieEntity movie) {
+        if (movie == null) {
+            throw new IllegalArgumentException("Movie cannot be null");
         }
 
         return new MovieResponse(
@@ -22,16 +23,16 @@ public class MovieMapper {
         );
     }
 
-    public Movie toEntity(MovieRequest request) {
-        if (request == null){
+    public MovieEntity toEntity(MovieRequest request) {
+        if (request == null) {
             throw new IllegalArgumentException("Request cannot be null");
         }
 
-        return new Movie(
-                request.getTitle(),
+        return new MovieEntity(
+                request.getTitle().trim(),
                 request.getDurationInMinutes(),
-                request.getLanguage(),
-                request.getGenre()
+                request.getLanguage().trim(),
+                request.getGenre().trim()
         );
     }
 }

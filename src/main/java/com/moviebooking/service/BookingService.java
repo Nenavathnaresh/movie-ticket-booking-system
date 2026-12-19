@@ -5,284 +5,525 @@ import com.moviebooking.domain.enums.BookingStatus;
 import com.moviebooking.domain.enums.PaymentStatus;
 import com.moviebooking.domain.enums.ShowSeatStatus;
 import com.moviebooking.domain.model.*;
-import com.moviebooking.repository.BookingRepository;
+import com.moviebooking.exception.ResourceNotFoundException;
+import com.moviebooking.persistence.entity.*;
+import com.moviebooking.persistence.repository.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
 public class BookingService {
-    private final BookingRepository bookingRepository;
     private final TicketService ticketService;
+    private final BookingJpaRepository bookingJpaRepository;
+    private final UserJpaRepository userJpaRepository;
+    private final ShowJpaRepository showJpaRepository;
+    private final ShowSeatJpaRepository showSeatJpaRepository;
+    private final PaymentJpaRepository paymentJpaRepository;
 
-    public BookingService(BookingRepository bookingRepository, TicketService ticketService) {
-        if (bookingRepository == null){
-            throw new IllegalArgumentException("Booking repository can't be null");
-        }
-        if (ticketService == null) {
-            throw new IllegalArgumentException(
-                    "Ticket service can't be null");
-        }
-
-        this.bookingRepository = bookingRepository;
-        this.ticketService = ticketService;
+    public BookingService(
+            TicketService ticketService,
+            BookingJpaRepository bookingJpaRepository,
+            UserJpaRepository userJpaRepository,
+            ShowJpaRepository showJpaRepository,
+            ShowSeatJpaRepository showSeatJpaRepository,
+            PaymentJpaRepository paymentJpaRepository
+    ) {
+        this.ticketService = Objects.requireNonNull(ticketService);
+        this.bookingJpaRepository = Objects.requireNonNull(bookingJpaRepository);
+        this.userJpaRepository = Objects.requireNonNull(userJpaRepository);
+        this.showJpaRepository = Objects.requireNonNull(showJpaRepository);
+        this.showSeatJpaRepository = Objects.requireNonNull(showSeatJpaRepository);
+        this.paymentJpaRepository = Objects.requireNonNull(paymentJpaRepository);
     }
 
-    public Booking createBooking(User user, Show show, List<ShowSeat> selectedSeats ) {
-        // Implementation
-        if (user == null){
-            throw new IllegalArgumentException("User can not be null");
-        }
-        if (show == null){
-            throw new IllegalArgumentException("Show can not be null");
-        }
-        if (selectedSeats == null || selectedSeats.isEmpty()){
-            throw new IllegalArgumentException("Selected seats can not be null or empty");
-        }
-        if (selectedSeats.stream().anyMatch(Objects::isNull)){
-            throw new IllegalArgumentException("Selected seats cannot contain null elements");
-        }
-        Set<UUID> seatIds = new HashSet<>();
-
-        for (ShowSeat showSeat : selectedSeats) {
-            if (!seatIds.add(showSeat.getId())) {
-                throw new IllegalArgumentException("Duplicate seats are not allowed");
-            }
-        }
-        if (selectedSeats.stream()
-                .anyMatch(showSeat -> !show.getId().equals(showSeat.getShow().getId()))) {
+    @Transactional
+    public BookingEntity createBooking(
+            UUID userId,
+            UUID showId,
+            List<UUID> showSeatIds
+    ) {
+        if (userId == null || showId == null) {
             throw new IllegalArgumentException(
-                    "All selected seats must belong to the requested show"
+                    "User ID and Show ID are required"
             );
         }
-        UUID userId = user.getId();
-        LocalDateTime now = LocalDateTime.now();
-        long lockDurationInMinutes = 5;
-        List<ShowSeat> lockedSeats = new ArrayList<>();
 
-        for (ShowSeat showSeat : selectedSeats) {
-            boolean locked = showSeat.lock( userId, now, lockDurationInMinutes );
+        if (showSeatIds == null || showSeatIds.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "At least one seat must be selected"
+            );
+        }
+
+        if (showSeatIds.stream().anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException(
+                    "Seat IDs cannot contain null values"
+            );
+        }
+
+        if (new HashSet<>(showSeatIds).size() != showSeatIds.size()) {
+            throw new IllegalArgumentException(
+                    "Duplicate seats are not allowed"
+            );
+        }
+
+        UserEntity user = userJpaRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found") );
+
+        ShowEntity show = showJpaRepository.findById(showId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Show not found")
+                );
+
+        // Acquire database locks in a consistent order.
+        List<UUID> sortedSeatIds = showSeatIds.stream()
+                .sorted()
+                .toList();
+
+        Map<UUID, ShowSeatEntity> selectedSeatsMap = new HashMap<>();
+
+// First, acquire all database row locks.
+        for (UUID seatId : sortedSeatIds) {
+
+            ShowSeatEntity showSeat = showSeatJpaRepository
+                    .findByIdForUpdate(seatId)
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException(
+                                    "Show seat not found: " + seatId
+                            )
+                    );
+
+            selectedSeatsMap.put(seatId, showSeat);
+        }
+
+// Start the five-minute duration after acquiring all row locks.
+        LocalDateTime lockTime = LocalDateTime.now();
+
+// Now validate and lock all selected seats.
+        for (UUID seatId : sortedSeatIds) {
+
+            ShowSeatEntity showSeat = selectedSeatsMap.get(seatId);
+
+            if (!showSeat.getShow().getId().equals(showId)) {
+                throw new IllegalArgumentException(
+                        "Selected seat does not belong to this show"
+                );
+            }
+
+            boolean locked = showSeat.lock(userId, lockTime, 5);
 
             if (!locked) {
-                LocalDateTime rollbackTime = LocalDateTime.now();
-
-                for (ShowSeat lockedSeat : lockedSeats) {
-                    lockedSeat.unlock(userId, rollbackTime);
-                }
-                throw new IllegalStateException( "One or more selected seats are unavailable" );
+                throw new IllegalStateException(
+                        "One or more selected seats are unavailable"
+                );
             }
-
-            lockedSeats.add(showSeat);
         }
 
-        try {
-            Booking booking = new Booking(user, show, selectedSeats);
-            bookingRepository.save(booking);
-            return booking;
-        }catch (RuntimeException exception){
-            for (ShowSeat lockedSeat:lockedSeats){
-                lockedSeat.unlock(userId,now);
-            }
-            throw  exception;
-        }
+// Preserve the original order selected by the user.
+        List<ShowSeatEntity> selectedSeats = showSeatIds.stream()
+                .map(selectedSeatsMap::get)
+                .toList();
 
+        BookingEntity booking = new BookingEntity(
+                user,
+                show,
+                selectedSeats
+        );
+
+        return bookingJpaRepository.save(booking);
     }
 
-    public void confirmBooking(Booking booking, Payment payment, String transactionId) {
-
-        // 1. Validate booking and payment
-        if (booking == null) {
-            throw new IllegalArgumentException("Booking cannot be null");
+    @Transactional
+    public void confirmBooking(
+            UUID bookingId,
+            UUID paymentId,
+            String transactionId
+    ) {
+        // 1. Validate input
+        if (bookingId == null || paymentId == null) {
+            throw new IllegalArgumentException(
+                    "Booking ID and Payment ID cannot be null"
+            );
         }
 
-        if (payment == null) {
-            throw new IllegalArgumentException("Payment cannot be null");
+        if (transactionId == null || transactionId.isBlank()
+                || transactionId.trim().length() > 150) {
+            throw new IllegalArgumentException(
+                    "Transaction ID must contain 1 to 150 characters"
+            );
         }
 
+        // 2. Lock booking
+        BookingEntity booking = bookingJpaRepository
+                .findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Booking not found with ID: " + bookingId
+                ));
+
+        // 3. Lock payment
+        PaymentEntity payment = paymentJpaRepository
+                .findByIdForUpdate(paymentId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Payment not found with ID: " + paymentId
+                ));
+
+        // 4. Validate booking and payment
         if (booking.getStatus() != BookingStatus.PENDING) {
-            throw new IllegalStateException("Booking status should be PENDING");
+            throw new IllegalStateException(
+                    "Only pending bookings can be confirmed"
+            );
         }
 
         if (payment.getPaymentStatus() != PaymentStatus.INITIATED) {
-            throw new IllegalStateException("Payment status should be INITIATED");
+            throw new IllegalStateException(
+                    "Only initiated payments can be confirmed"
+            );
         }
 
-        if (!booking.getId().equals(payment.getBooking().getId())) {
-            throw new IllegalArgumentException( "Payment does not belong to this booking" );
+        if (!Objects.equals(
+                payment.getBooking().getId(),
+                booking.getId()
+        )) {
+            throw new IllegalArgumentException(
+                    "Payment does not belong to this booking"
+            );
         }
 
-        // 2. Record successful payment
-        payment.markSuccessful(transactionId);
-
-        // 3. Validate all seats
         UUID userId = booking.getUser().getId();
         LocalDateTime now = LocalDateTime.now();
 
-        boolean hasInvalidSeat = booking.getShowSeats().stream()
-                .anyMatch(showSeat ->
-                        showSeat.getStatus() != ShowSeatStatus.LOCKED
-                                || !Objects.equals(showSeat.getLockedBy(), userId)
-                                || showSeat.getLockExpiryTime() == null
-                                || !showSeat.getLockExpiryTime().isAfter(now)
-                );
+        // 5. Get seat IDs and lock seats in sorted order
+        List<ShowSeatEntity> bookingSeats = booking.getShowSeats();
 
-        // 4. If any seat is invalid, refund and fail booking
-        if (hasInvalidSeat) {
+        if (bookingSeats.isEmpty()) {
+            throw new IllegalStateException(
+                    "Booking does not contain any seats"
+            );
+        }
 
-            for (ShowSeat showSeat : booking.getShowSeats()) {
-                if (showSeat.getStatus() == ShowSeatStatus.LOCKED
-                        && Objects.equals(showSeat.getLockedBy(), userId)) {
-                    showSeat.unlock(userId, now);
+        List<UUID> sortedSeatIds = bookingSeats.stream()
+                .map(ShowSeatEntity::getId)
+                .sorted()
+                .toList();
+
+        Map<UUID, ShowSeatEntity> lockedSeats = new HashMap<>();
+
+        for (UUID seatId : sortedSeatIds) {
+            ShowSeatEntity seat = showSeatJpaRepository
+                    .findByIdForUpdate(seatId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Show seat not found with ID: " + seatId
+                    ));
+
+            lockedSeats.put(seatId, seat);
+        }
+
+        // Reconstruct seats in the original booking order
+        List<ShowSeatEntity> seats = bookingSeats.stream()
+                .map(seat -> lockedSeats.get(seat.getId()))
+                .toList();
+
+        // 6. Mark payment successful
+        payment.markSuccessful(transactionId);
+
+        // 7. Validate every seat
+        boolean allSeatsValid = seats.stream().allMatch(seat ->
+                seat.getStatus() == ShowSeatStatus.LOCKED
+                        && userId.equals(seat.getLockedBy())
+                        && seat.getLockExpiryTime() != null
+                        && seat.getLockExpiryTime().isAfter(now)
+        );
+
+        // Handle invalid seats
+        if (!allSeatsValid) {
+            for (ShowSeatEntity seat : seats) {
+
+                if (seat.getStatus() != ShowSeatStatus.LOCKED
+                        || !userId.equals(seat.getLockedBy())) {
+                    continue;
+                }
+
+                if (seat.getLockExpiryTime() == null
+                        || !seat.getLockExpiryTime().isAfter(now)) {
+                    seat.releaseExpiredLock(now);
+                } else {
+                    seat.unlock(userId, now);
                 }
             }
 
             payment.refund();
             booking.failBooking();
-            return ;
+
+            return;
         }
 
-        // 5. Confirm all seats
-        List<ShowSeat> confirmedSeats = new ArrayList<>();
-        for (ShowSeat showSeat : booking.getShowSeats()) {
-            boolean confirmed = showSeat.confirmBooking(userId, now);
+        // 8. Confirm all seats
+        List<ShowSeatEntity> confirmedSeats = new ArrayList<>();
+
+        for (ShowSeatEntity seat : seats) {
+
+            boolean confirmed = seat.confirmBooking(userId, now);
 
             if (!confirmed) {
 
-                // Release only seats confirmed during this attempt
-                for (ShowSeat confirmedSeat : confirmedSeats) {
+                // Release seats already confirmed
+                for (ShowSeatEntity confirmedSeat : confirmedSeats) {
                     confirmedSeat.releaseBooking(userId);
                 }
 
-                // Unlock remaining seats belonging to this booking
-                for (ShowSeat remainingSeat : booking.getShowSeats()) {
+                // Unlock seats that are still locked by this user
+                for (ShowSeatEntity remainingSeat : seats) {
+
                     if (remainingSeat.getStatus() == ShowSeatStatus.LOCKED
-                            && Objects.equals(remainingSeat.getLockedBy(), userId)) {
-                        remainingSeat.unlock(userId, now);
+                            && userId.equals(remainingSeat.getLockedBy())) {
+
+                        if (remainingSeat.getLockExpiryTime() == null
+                                || !remainingSeat.getLockExpiryTime().isAfter(now)) {
+                            remainingSeat.releaseExpiredLock(now);
+                        } else {
+                            remainingSeat.unlock(userId, now);
+                        }
                     }
                 }
 
                 payment.refund();
                 booking.failBooking();
+
                 return;
             }
 
-            // Track only successfully confirmed seats
-            confirmedSeats.add(showSeat);
+            confirmedSeats.add(seat);
         }
 
-        // 6. Confirm booking
+        // 9. Confirm booking
         booking.confirmBooking();
 
-        // 7. Generate e-ticket after successful confirmation
+        // 10. Generate ticket
         ticketService.generateTicket(booking);
     }
 
-    public void cancelBooking(Booking booking, Payment payment) {
+    @Transactional
+    public void cancelBooking(UUID userId, UUID bookingId) {
 
-        if (booking == null) {
-            throw new IllegalArgumentException("Booking cannot be null");
+        if (userId == null || bookingId == null) {
+            throw new IllegalArgumentException(
+                    "User ID and Booking ID cannot be null"
+            );
         }
 
+        // 1. Lock booking
+        BookingEntity booking = bookingJpaRepository
+                .findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Booking not found: " + bookingId
+                ));
+
+        // 2. Verify ownership
+        if (!booking.getUser().getId().equals(userId)) {
+            throw new IllegalArgumentException(
+                    "Booking does not belong to this user"
+            );
+        }
+
+        UUID bookingUserId = booking.getUser().getId();
+        LocalDateTime now = LocalDateTime.now();
+
+        // 3. Lock all seats in sorted UUID order
+        List<ShowSeatEntity> seats = lockBookingSeats(booking);
+
+        // 4. Handle pending booking cancellation
         if (booking.getStatus() == BookingStatus.PENDING) {
-            UUID userId = booking.getUser().getId();
-            LocalDateTime now = LocalDateTime.now();
-            boolean invalidSeat = booking.getShowSeats().stream()
-                    .anyMatch(showSeat ->
-                            showSeat.getStatus() != ShowSeatStatus.LOCKED
-                                    || !Objects.equals(showSeat.getLockedBy(), userId)
-                                    || showSeat.getLockExpiryTime() == null
-                                    || !showSeat.getLockExpiryTime().isAfter(now)
-                    );
-            if (invalidSeat){
-                throw new IllegalStateException("Not valid seat");
+
+            boolean invalidSeat = seats.stream().anyMatch(seat ->
+                    seat.getStatus() != ShowSeatStatus.LOCKED
+                            || !bookingUserId.equals(seat.getLockedBy())
+                            || seat.getLockExpiryTime() == null
+                            || !seat.getLockExpiryTime().isAfter(now)
+            );
+
+            if (invalidSeat) {
+                throw new IllegalStateException(
+                        "One or more seat locks are invalid or expired"
+                );
             }
-            for (var showSeat : booking.getShowSeats()) {
-                showSeat.unlock(userId,now);
+
+            for (ShowSeatEntity seat : seats) {
+                seat.unlock(bookingUserId, now);
             }
+
             booking.cancelBooking();
             return;
         }
 
+        // 5. Handle confirmed booking cancellation
         if (booking.getStatus() == BookingStatus.CONFIRMED) {
 
-            if (payment == null) {
-                throw new IllegalArgumentException(  "Payment cannot be null for a confirmed booking" );
-            }
+            // Find payment belonging to this booking
+            PaymentEntity existingPayment = paymentJpaRepository
+                    .findByBooking_Id(bookingId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Payment not found for booking: " + bookingId
+                    ));
+
+            // Lock payment
+            PaymentEntity payment = paymentJpaRepository
+                    .findByIdForUpdate(existingPayment.getId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Payment not found: " + existingPayment.getId()
+                    ));
 
             if (payment.getPaymentStatus() != PaymentStatus.SUCCESS) {
-                throw new IllegalStateException( "Only successful payments can be refunded" );
+                throw new IllegalStateException(
+                        "Only successful payments can be refunded"
+                );
             }
-            UUID userId = booking.getUser().getId();
-            if (!booking.getId().equals(payment.getBooking().getId())) {
-                throw new IllegalArgumentException("Payment does not belong to this booking" );
-            }
-            boolean hasInvalidSeat = booking.getShowSeats().stream()
-                    .anyMatch(showSeat ->
-                            showSeat.getStatus() != ShowSeatStatus.BOOKED
-                                    || !Objects.equals(
-                                    showSeat.getBookedBy(),
-                                    userId
-                            )
-                    );
 
-            if (hasInvalidSeat) {
-                throw new IllegalStateException("One or more seats cannot be released");
+            if (!bookingId.equals(payment.getBooking().getId())) {
+                throw new IllegalArgumentException(
+                        "Payment does not belong to this booking"
+                );
             }
+
+            // Validate all booked seats
+            boolean invalidSeat = seats.stream().anyMatch(seat ->
+                    seat.getStatus() != ShowSeatStatus.BOOKED
+                            || !bookingUserId.equals(seat.getBookedBy())
+            );
+
+            if (invalidSeat) {
+                throw new IllegalStateException(
+                        "One or more seats cannot be released"
+                );
+            }
+
+            // Refund payment locally
             payment.refund();
 
-            for (var showSeat : booking.getShowSeats()) {
-                showSeat.releaseBooking(userId);
+            // Release seats
+            for (ShowSeatEntity seat : seats) {
+                seat.releaseBooking(bookingUserId);
             }
 
+            // Cancel booking and ticket
             booking.cancelBooking();
             ticketService.cancelTicketForBooking(booking);
+
             return;
         }
 
-        throw new IllegalStateException("Booking cannot be cancelled in its current state: " + booking.getStatus() );
+        throw new IllegalStateException(
+                "Booking cannot be cancelled in its current state: "
+                        + booking.getStatus()
+        );
     }
 
-    public void handlePaymentFailure(Booking booking, Payment payment) {
+    @Transactional
+    public void handlePaymentFailure(UUID bookingId, UUID paymentId) {
 
-        if (booking == null) {
-            throw new IllegalArgumentException("Booking cannot be null");
+        if (bookingId == null || paymentId == null) {
+            throw new IllegalArgumentException(
+                    "Booking ID and Payment ID cannot be null"
+            );
         }
 
-        if (payment == null) {
-            throw new IllegalArgumentException("Payment cannot be null");
-        }
+        // 1. Lock booking
+        BookingEntity booking = bookingJpaRepository
+                .findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Booking not found: " + bookingId
+                ));
 
         if (booking.getStatus() != BookingStatus.PENDING) {
-            throw new IllegalStateException("Booking must be PENDING");
+            throw new IllegalStateException(
+                    "Booking must be PENDING"
+            );
         }
+
+        // 2. Lock payment
+        PaymentEntity payment = paymentJpaRepository
+                .findByIdForUpdate(paymentId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Payment not found: " + paymentId
+                ));
 
         if (payment.getPaymentStatus() != PaymentStatus.INITIATED) {
-            throw new IllegalStateException("Payment must be INITIATED");
+            throw new IllegalStateException(
+                    "Payment must be INITIATED"
+            );
         }
 
-        if (!payment.getBooking().getId().equals(booking.getId())) {
-            throw new IllegalArgumentException("Payment does not belong to this booking");
+        if (!bookingId.equals(payment.getBooking().getId())) {
+            throw new IllegalArgumentException(
+                    "Payment does not belong to this booking"
+            );
         }
 
-        // 1. Mark payment as failed
-        payment.markFailed();
+        // 3. Lock seats in sorted UUID order
+        List<ShowSeatEntity> seats = lockBookingSeats(booking);
 
-        // 2. Get booking user's ID
         UUID userId = booking.getUser().getId();
         LocalDateTime now = LocalDateTime.now();
 
-        // 3. Release all seats locked by this user
-        for (ShowSeat showSeat : booking.getShowSeats()) {
-            if (showSeat.getStatus() == ShowSeatStatus.LOCKED
-                    && Objects.equals(showSeat.getLockedBy(), userId)) {
-                showSeat.unlock(userId, now);
+        // 4. Mark payment as failed
+        payment.markFailed();
+
+        // 5. Release seats locked by this user
+        for (ShowSeatEntity seat : seats) {
+
+            if (seat.getStatus() == ShowSeatStatus.LOCKED
+                    && userId.equals(seat.getLockedBy())) {
+
+                if (seat.getLockExpiryTime() == null
+                        || !seat.getLockExpiryTime().isAfter(now)) {
+
+                    seat.releaseExpiredLock(now);
+
+                } else {
+                    seat.unlock(userId, now);
+                }
             }
         }
 
-        // 4. Mark booking as failed
+        // 6. Mark booking as failed
         booking.failBooking();
     }
 
+    private List<ShowSeatEntity> lockBookingSeats(
+            BookingEntity booking
+    ) {
 
+        List<ShowSeatEntity> bookingSeats = booking.getShowSeats();
+
+        if (bookingSeats.isEmpty()) {
+            throw new IllegalStateException(
+                    "Booking does not contain any seats"
+            );
+        }
+
+        // Sort IDs to maintain consistent database lock ordering
+        List<UUID> sortedSeatIds = bookingSeats.stream()
+                .map(ShowSeatEntity::getId)
+                .sorted()
+                .toList();
+
+        Map<UUID, ShowSeatEntity> lockedSeats = new HashMap<>();
+
+        for (UUID seatId : sortedSeatIds) {
+
+            ShowSeatEntity seat = showSeatJpaRepository
+                    .findByIdForUpdate(seatId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Show seat not found: " + seatId
+                    ));
+
+            lockedSeats.put(seatId, seat);
+        }
+
+        // Return seats in their original booking order
+        return bookingSeats.stream()
+                .map(seat -> lockedSeats.get(seat.getId()))
+                .toList();
+    }
 }
