@@ -1,48 +1,66 @@
+
 package com.moviebooking.service;
 
-import com.moviebooking.domain.model.Movie;
 import com.moviebooking.exception.ResourceNotFoundException;
-import com.moviebooking.repository.MovieRepository;
+import com.moviebooking.persistence.entity.MovieEntity;
+import com.moviebooking.persistence.repository.MovieJpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
 public class MovieService {
-    private final MovieRepository movieRepository;
 
-    public MovieService(MovieRepository movieRepository) {
-        if (movieRepository == null) {
-            throw new IllegalArgumentException("MovieRepository cannot be null");
-        }
-        this.movieRepository = movieRepository;
+    private final MovieJpaRepository movieJpaRepository;
+
+    public MovieService(MovieJpaRepository movieJpaRepository) {
+        this.movieJpaRepository = Objects.requireNonNull(movieJpaRepository);
     }
 
-    public Movie addMovie(Movie movie){
-        if (movie == null){
-            throw  new IllegalArgumentException("Movie cannot be null");
+    @Transactional
+    public MovieEntity addMovie(MovieEntity movie) {
+        if (movie == null) {
+            throw new IllegalArgumentException("Movie cannot be null");
         }
-        movieRepository.save(movie);
-        return movie;
+
+        return movieJpaRepository.save(movie);
     }
 
-    public Movie getMovieById(UUID movieId){
-        if (movieId == null){
+    @Transactional(readOnly = true)
+    public MovieEntity getMovieById(UUID movieId) {
+        if (movieId == null) {
             throw new IllegalArgumentException("MovieId cannot be null");
         }
-        return movieRepository.findById(movieId).orElseThrow(()-> new ResourceNotFoundException("Movie is not found with ID " + movieId));
+
+        return movieJpaRepository.findById(movieId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Movie is not found with ID " + movieId
+                        )
+                );
     }
 
-
-    public Movie getMovieByTitle(String title){
-        if (title == null || title.isBlank()){
-            throw new IllegalArgumentException("Title cannot be null or blank");
+    @Transactional(readOnly = true)
+    public MovieEntity getMovieByTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Title cannot be null or blank"
+            );
         }
-        return movieRepository.findByTitle(title).orElseThrow(()-> new ResourceNotFoundException("Movie is not found with title " + title));
+
+        return movieJpaRepository.findByTitleIgnoreCase(title.trim())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Movie is not found with title " + title
+                        )
+                );
     }
 
-    public List<Movie> getAllMovies(){
-        return movieRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<MovieEntity> getAllMovies() {
+        return movieJpaRepository.findAll();
     }
 }

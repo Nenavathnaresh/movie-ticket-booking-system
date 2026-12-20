@@ -4,6 +4,7 @@ import com.moviebooking.domain.model.Screen;
 import com.moviebooking.domain.model.Seat;
 import com.moviebooking.dto.SeatRequest;
 import com.moviebooking.dto.SeatResponse;
+import com.moviebooking.persistence.entity.SeatEntity;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -24,7 +25,7 @@ public class SeatMapper {
         );
     }
 
-    public SeatResponse toResponse(Seat seat){
+    public SeatResponse toResponse(SeatEntity seat){
         if (seat == null){
             throw new IllegalArgumentException("Seat cannot be null");
         }

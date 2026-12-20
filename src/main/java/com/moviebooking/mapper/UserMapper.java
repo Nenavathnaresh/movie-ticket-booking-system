@@ -2,12 +2,13 @@ package com.moviebooking.mapper;
 
 import com.moviebooking.domain.model.User;
 import com.moviebooking.dto.UserResponse;
+import com.moviebooking.persistence.entity.UserEntity;
 import org.springframework.stereotype.Component;
 
 @Component
 public class UserMapper {
 
-    public UserResponse toResponse(User user){
+    public UserResponse toResponse(UserEntity user){
         if (user == null){
             throw new IllegalArgumentException("User cannot be null");
         }

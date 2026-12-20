@@ -1,50 +1,81 @@
 package com.moviebooking.service;
 
-import com.moviebooking.domain.model.User;
+import com.moviebooking.dto.UserRequest;
 import com.moviebooking.exception.ResourceNotFoundException;
-import com.moviebooking.repository.UserRepository;
+import com.moviebooking.persistence.entity.UserEntity;
+import com.moviebooking.persistence.repository.UserJpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
 public class UserService {
-    private final UserRepository userRepository;
 
-    public UserService(UserRepository userRepository) {
-        if (userRepository == null){
+    private final UserJpaRepository userJpaRepository;
+
+    public UserService(UserJpaRepository userJpaRepository) {
+        if (userJpaRepository == null) {
             throw new IllegalArgumentException("User Repository can't be null");
         }
-        this.userRepository = userRepository;
+        this.userJpaRepository = userJpaRepository;
     }
 
-    public User registerUser(User user){
-        if (user == null){
-            throw new IllegalArgumentException("User can not be null");
+    @Transactional
+    public UserEntity registerUser(UserRequest userRequest) {
+
+        if (userRequest == null) {
+            throw new IllegalArgumentException("User request cannot be null");
         }
-        boolean userAlreadyExist = userRepository.findByEmail(user.getEmail()).isPresent();
-        if (userAlreadyExist){
+
+        String name = userRequest.getName().trim();
+        String email = userRequest.getEmail().trim().toLowerCase(Locale.ROOT);
+        String phoneNumber = userRequest.getPhoneNumber().trim();
+
+        UserEntity user = new UserEntity(name, email, phoneNumber);
+
+        boolean userAlreadyExists =
+                userJpaRepository.existsByEmailIgnoreCase(email);
+
+        if (userAlreadyExists) {
             throw new IllegalStateException("User already exists");
         }
-        userRepository.save(user);
-        return user;
+
+        return userJpaRepository.save(user);
     }
-    public User getUserById(UUID userId){
-        if (userId == null){
+
+    @Transactional(readOnly = true)
+    public UserEntity getUserById(UUID userId) {
+
+        if (userId == null) {
             throw new IllegalArgumentException("User ID can't be null");
         }
-        return userRepository.findById(userId).orElseThrow(()-> new ResourceNotFoundException(("User not found with ID " + userId)));
+
+        return userJpaRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "User not found with ID " + userId
+                        ));
     }
 
-    public User getUserByEmail(String email){
-        if (email == null || email.isBlank()){
+    @Transactional(readOnly = true)
+    public UserEntity getUserByEmail(String email) {
+
+        if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Email can't be null or blank");
         }
-        return userRepository.findByEmail(email).orElseThrow(()-> new ResourceNotFoundException("User not found with email " + email));
+
+        return userJpaRepository.findByEmailIgnoreCase(email.trim())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "User not found with email " + email
+                        ));
     }
 
-    public List<User> getAllUsers(){
-        return userRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<UserEntity> getAllUsers() {
+        return userJpaRepository.findAll();
     }
 }

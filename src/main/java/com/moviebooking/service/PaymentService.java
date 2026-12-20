@@ -1,103 +1,136 @@
+
 package com.moviebooking.service;
 
 import com.moviebooking.domain.enums.BookingStatus;
 import com.moviebooking.domain.enums.PaymentMethod;
-import com.moviebooking.domain.enums.PaymentStatus;
-import com.moviebooking.domain.model.Booking;
-import com.moviebooking.domain.model.Payment;
-import com.moviebooking.repository.PaymentRepository;
+import com.moviebooking.exception.ResourceNotFoundException;
+import com.moviebooking.persistence.entity.BookingEntity;
+import com.moviebooking.persistence.entity.PaymentEntity;
+import com.moviebooking.persistence.repository.PaymentJpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Objects;
+import java.util.UUID;
 
 @Service
 public class PaymentService {
-    private  final PaymentRepository paymentRepository;
+
+    private final PaymentJpaRepository paymentJpaRepository;
+    private final BookingSearchService bookingSearchService;
     private final BookingService bookingService;
 
-    public PaymentService(PaymentRepository paymentRepository, BookingService bookingService) {
-        if (paymentRepository == null){
-            throw new IllegalArgumentException("Payment Repository can't be null");
-        }
-        if (bookingService == null){
-            throw new IllegalArgumentException("BookingService can't be null");
-        }
-        this.paymentRepository = paymentRepository;
-        this.bookingService = bookingService;
+    public PaymentService(
+            PaymentJpaRepository paymentJpaRepository,
+            BookingSearchService bookingSearchService,
+            BookingService bookingService
+    ) {
+        this.paymentJpaRepository =
+                Objects.requireNonNull(paymentJpaRepository);
+        this.bookingSearchService =
+                Objects.requireNonNull(bookingSearchService);
+        this.bookingService =
+                Objects.requireNonNull(bookingService);
     }
 
-    public Payment initiatePayment(Booking booking, PaymentMethod paymentMethod) {
-        if (booking == null){
-            throw new IllegalArgumentException("Booking can't be null");
+    @Transactional
+    public PaymentEntity initiatePayment(
+            UUID bookingId,
+            PaymentMethod paymentMethod
+    ) {
+        if (bookingId == null) {
+            throw new IllegalArgumentException("BookingId cannot be null");
         }
-        if (booking.getStatus() != BookingStatus.PENDING){
-            throw new IllegalStateException("Booking should be in Pending");
+
+        if (paymentMethod == null) {
+            throw new IllegalArgumentException("Payment method cannot be null");
         }
-        if (paymentMethod == null){
-            throw new IllegalArgumentException("Payment Method can't be null");
+
+        BookingEntity booking =
+                bookingSearchService.getBookingById(bookingId);
+
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new IllegalStateException(
+                    "Booking must be PENDING to initiate payment"
+            );
         }
-        Payment payment = new Payment(booking, booking.getTotalAmount(),paymentMethod);
-        paymentRepository.save(payment);
-        return payment;
+
+        if (paymentJpaRepository.existsByBooking_Id(bookingId)) {
+            throw new IllegalStateException(
+                    "Payment already exists for this booking"
+            );
+        }
+
+        PaymentEntity payment = new PaymentEntity(
+                booking,
+                booking.getTotalAmount(),
+                paymentMethod
+        );
+
+        return paymentJpaRepository.save(payment);
     }
 
-    public void handlePaymentSuccess( Booking booking, Payment payment, String transactionId) {
-        if (booking == null){
-            throw new IllegalArgumentException("Booking can't be null");
-        }
-        if (payment == null){
-            throw new IllegalArgumentException("Payment can't be null");
-        }
-        if (payment.getPaymentStatus() != PaymentStatus.INITIATED) {
-            throw new IllegalStateException( "Payment must be INITIATED" );
-        }
-        if (transactionId == null || transactionId.isBlank()){
-            throw new IllegalArgumentException("TransactionId can't be null or blank");
-        }
-        if (!payment.getBooking().getId().equals(booking.getId())){
-            throw new IllegalStateException("Payment doesn't belong to booking");
-        }
-        bookingService.confirmBooking(booking,payment,transactionId);
+    public void handlePaymentSuccess(
+            UUID bookingId,
+            UUID paymentId,
+            String transactionId
+    ) {
+        validatePaymentIds(bookingId, paymentId);
 
+        if (transactionId == null || transactionId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "TransactionId cannot be null or blank"
+            );
+        }
+
+        String normalizedTransactionId = transactionId.trim();
+
+        if (normalizedTransactionId.length() > 150) {
+            throw new IllegalArgumentException(
+                    "TransactionId cannot exceed 150 characters"
+            );
+        }
+
+        bookingService.confirmBooking(
+                bookingId,
+                paymentId,
+                normalizedTransactionId
+        );
     }
 
-    public void handlePaymentFailure(Booking booking, Payment payment) {
-        if (booking == null){
-            throw new IllegalArgumentException("Booking can't be null");
-        }
-        if (payment == null){
-            throw new IllegalArgumentException("Payment can't be null");
-        }
-        if (!payment.getBooking().getId().equals(booking.getId())){
-            throw new IllegalStateException("Payment doesn't belong to booking");
-        }
-        if (booking.getStatus() != BookingStatus.PENDING){
-            throw new IllegalStateException("Booking status must be in Pending");
-        }
-        if (payment.getPaymentStatus() != PaymentStatus.INITIATED) {
-            throw new IllegalStateException( "Payment must be INITIATED" );
-        }
-        bookingService.handlePaymentFailure(booking,payment);
+    public void handlePaymentFailure(
+            UUID bookingId,
+            UUID paymentId
+    ) {
+        validatePaymentIds(bookingId, paymentId);
 
+        // BookingService handles payment failure and seat release.
+        bookingService.handlePaymentFailure(
+                bookingId,
+                paymentId
+        );
     }
 
-    public void cancelBooking(Booking booking, Payment payment) {
-        if (booking == null) {
-            throw new IllegalArgumentException("Booking cannot be null");
+    private void validatePaymentIds(UUID bookingId, UUID paymentId) {
+        if (bookingId == null) {
+            throw new IllegalArgumentException("BookingId cannot be null");
         }
 
-        if (booking.getStatus() == BookingStatus.CONFIRMED) {
-            if (payment == null) {
-                throw new IllegalArgumentException( "Payment is required for confirmed booking cancellation" );
-            }
+        if (paymentId == null) {
+            throw new IllegalArgumentException("PaymentId cannot be null");
+        }
+    }
 
-            if (payment.getPaymentStatus() != PaymentStatus.SUCCESS) {
-                throw new IllegalStateException( "Payment must be successful before cancellation");
-            }
+    @Transactional(readOnly = true)
+    public PaymentEntity getPaymentById(UUID paymentId) {
 
-            if (!payment.getBooking().getId().equals(booking.getId())) {
-                throw new IllegalStateException("Payment doesn't belong to booking");
-            }
+        if (paymentId == null) {
+            throw new IllegalArgumentException("PaymentId cannot be null");
         }
 
-        bookingService.cancelBooking(booking, payment);
+        return paymentJpaRepository.findWithBookingById(paymentId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Payment not found with ID: " + paymentId
+                ));
     }
 }

@@ -3,6 +3,7 @@ package com.moviebooking.mapper;
 
 import com.moviebooking.domain.model.Ticket;
 import com.moviebooking.dto.TicketResponse;
+import com.moviebooking.persistence.entity.TicketEntity;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -19,7 +20,7 @@ public class TicketMapper {
         this.bookingDetailsMapper = bookingDetailsMapper;
     }
 
-    public TicketResponse toResponse(Ticket ticket) {
+    public TicketResponse toResponse(TicketEntity ticket) {
         if (ticket == null) {
             throw new IllegalArgumentException("Ticket cannot be null");
         }

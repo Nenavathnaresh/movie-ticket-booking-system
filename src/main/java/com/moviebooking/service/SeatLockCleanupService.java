@@ -1,33 +1,51 @@
+
 package com.moviebooking.service;
 
-import com.moviebooking.domain.model.ShowSeat;
-import com.moviebooking.repository.ShowSeatRepository;
+import com.moviebooking.domain.enums.ShowSeatStatus;
+import com.moviebooking.persistence.entity.ShowSeatEntity;
+import com.moviebooking.persistence.repository.ShowSeatJpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class SeatLockCleanupService {
-    private final ShowSeatRepository showSeatRepository;
 
-    public SeatLockCleanupService(ShowSeatRepository showSeatRepository) {
-        if (showSeatRepository == null) {
-            throw new IllegalArgumentException("ShowSeatRepository cannot be null");
-        }
-        this.showSeatRepository = showSeatRepository;
+    private final ShowSeatJpaRepository showSeatJpaRepository;
+
+    public SeatLockCleanupService(
+            ShowSeatJpaRepository showSeatJpaRepository
+    ) {
+        this.showSeatJpaRepository =
+                Objects.requireNonNull(showSeatJpaRepository);
     }
+
+    @Transactional
     public int releaseExpiredLocks() {
-        // Implement cleanup logic
+
+        // Capture cutoff for selecting expired seats.
+        LocalDateTime expiryCutoff = LocalDateTime.now();
+
+        List<ShowSeatEntity> expiredSeats =
+                showSeatJpaRepository.findExpiredSeatsForUpdate(
+                        ShowSeatStatus.LOCKED,
+                        expiryCutoff
+                );
+
+        // Capture fresh time after acquiring all row locks.
         LocalDateTime now = LocalDateTime.now();
-        List<ShowSeat> expiredSeats = showSeatRepository.findExpiredLockedSeats(now);
+
         int releaseCount = 0;
-        for (ShowSeat showSeat : expiredSeats){
-            boolean released = showSeat.releaseExpiredLock(now);
-            if (released){
+
+        for (ShowSeatEntity showSeat : expiredSeats) {
+            if (showSeat.releaseExpiredLock(now)) {
                 releaseCount++;
             }
         }
+
         return releaseCount;
     }
 }

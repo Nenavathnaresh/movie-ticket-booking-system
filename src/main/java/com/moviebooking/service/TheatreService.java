@@ -1,9 +1,11 @@
+
 package com.moviebooking.service;
 
-import com.moviebooking.domain.model.Theatre;
 import com.moviebooking.exception.ResourceNotFoundException;
-import com.moviebooking.repository.TheatreRepository;
+import com.moviebooking.persistence.entity.TheatreEntity;
+import com.moviebooking.persistence.repository.TheatreJpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -11,45 +13,92 @@ import java.util.UUID;
 @Service
 public class TheatreService {
 
-    private final TheatreRepository theatreRepository;
+    private final TheatreJpaRepository theatreJpaRepository;
 
-    public TheatreService(TheatreRepository theatreRepository) {
-        if (theatreRepository == null){
-            throw new IllegalArgumentException("TheatreRepository cannot be null");
+    public TheatreService(TheatreJpaRepository theatreJpaRepository) {
+        if (theatreJpaRepository == null) {
+            throw new IllegalArgumentException(
+                    "TheatreJpaRepository cannot be null"
+            );
         }
-        this.theatreRepository = theatreRepository;
+
+        this.theatreJpaRepository = theatreJpaRepository;
     }
 
-    public Theatre addTheatre(Theatre theatre){
-        if (theatre == null){
-            throw  new IllegalArgumentException("Theatre cannot be null");
+    @Transactional
+    public TheatreEntity addTheatre(
+            String name,
+            String city,
+            String address
+    ) {
+        if (name == null || name.isBlank()
+                || city == null || city.isBlank()
+                || address == null || address.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Theatre name, city and address are required"
+            );
         }
-        theatreRepository.save(theatre);
-        return theatre;
+
+        TheatreEntity theatre = new TheatreEntity(
+                name.trim(),
+                city.trim(),
+                address.trim()
+        );
+
+        return theatreJpaRepository.save(theatre);
     }
 
-    public Theatre getTheatreById(UUID theatreId){
-        if (theatreId == null){
-            throw new IllegalArgumentException("TheatreId cannot be null");
+    @Transactional(readOnly = true)
+    public TheatreEntity getTheatreById(UUID theatreId) {
+
+        if (theatreId == null) {
+            throw new IllegalArgumentException(
+                    "TheatreId cannot be null"
+            );
         }
-        return theatreRepository.findById(theatreId).orElseThrow(()-> new ResourceNotFoundException("Theatre is not found with ID " + theatreId));
+
+        return theatreJpaRepository.findById(theatreId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Theatre not found with ID: " + theatreId
+                        )
+                );
     }
 
-    public Theatre getTheatreByName(String name){
-        if (name == null || name.isBlank()){
-            throw new IllegalArgumentException("Name cannot be null or blank");
+    @Transactional(readOnly = true)
+    public TheatreEntity getTheatreByName(String name) {
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Name cannot be null or blank"
+            );
         }
-        return theatreRepository.findByName(name.trim()).orElseThrow(()-> new ResourceNotFoundException("Theatre is not found with name " + name));
+
+        String normalizedName = name.trim();
+
+        return theatreJpaRepository
+                .findByNameIgnoreCase(normalizedName)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Theatre not found with name: " + normalizedName
+                        )
+                );
     }
 
-    public List<Theatre> getTheatresByCity(String city){
-        if (city == null || city.isBlank()){
-            throw new IllegalArgumentException("City cannot be null or blank");
+    @Transactional(readOnly = true)
+    public List<TheatreEntity> getTheatresByCity(String city) {
+
+        if (city == null || city.isBlank()) {
+            throw new IllegalArgumentException(
+                    "City cannot be null or blank"
+            );
         }
-        return theatreRepository.findByCity(city.trim());
+
+        return theatreJpaRepository.findByCityIgnoreCase(city.trim());
     }
 
-    public List<Theatre> getAllTheatres(){
-        return theatreRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<TheatreEntity> getAllTheatres() {
+        return theatreJpaRepository.findAll();
     }
 }

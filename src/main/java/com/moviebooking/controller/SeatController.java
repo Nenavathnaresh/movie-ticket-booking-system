@@ -1,6 +1,7 @@
+
 package com.moviebooking.controller;
 
-import com.moviebooking.domain.model.Seat;
+import com.moviebooking.persistence.entity.SeatEntity;
 import com.moviebooking.dto.*;
 import com.moviebooking.mapper.SeatMapper;
 import com.moviebooking.service.SeatService;
@@ -15,16 +16,18 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api")
 public class SeatController {
+
     private final SeatService seatService;
     private final SeatMapper seatMapper;
 
     public SeatController(SeatService seatService, SeatMapper seatMapper) {
-        if (seatService == null){
+        if (seatService == null) {
             throw new IllegalArgumentException("SeatService cannot be null");
         }
-        if (seatMapper == null){
+        if (seatMapper == null) {
             throw new IllegalArgumentException("SeatMapper cannot be null");
         }
+
         this.seatService = seatService;
         this.seatMapper = seatMapper;
     }
@@ -34,9 +37,13 @@ public class SeatController {
             @PathVariable UUID screenId,
             @Valid @RequestBody SeatRequest request
     ) {
-        Seat seat = seatService.addSeat(
-               screenId, request.getSeatNumber(), request.getRow(), request.getSeatType()
+        SeatEntity seat = seatService.addSeat(
+                screenId,
+                request.getSeatNumber(),
+                request.getRow(),
+                request.getSeatType()
         );
+
         SeatResponse seatResponse = seatMapper.toResponse(seat);
 
         ApiResponse<SeatResponse> response =
@@ -46,26 +53,46 @@ public class SeatController {
     }
 
     @GetMapping("/seats/{seatId}")
-    public ResponseEntity<ApiResponse<SeatResponse>> getSeatById(@PathVariable UUID seatId){
-        Seat seat = seatService.getSeatById(seatId);
+    public ResponseEntity<ApiResponse<SeatResponse>> getSeatById(
+            @PathVariable UUID seatId
+    ) {
+        SeatEntity seat = seatService.getSeatById(seatId);
+
         SeatResponse seatResponse = seatMapper.toResponse(seat);
-        ApiResponse<SeatResponse> response = ApiResponse.success("Seat retrieved by ID successfully",seatResponse);
+
+        ApiResponse<SeatResponse> response =
+                ApiResponse.success("Seat retrieved by ID successfully", seatResponse);
+
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/screens/{screenId}/seats")
-    public ResponseEntity<ApiResponse<List<SeatResponse>>> getSeatsByScreen(@PathVariable UUID screenId){
-        List<Seat> seats = seatService.getSeatsByScreen(screenId);
-        List<SeatResponse> seatResponses = seats.stream().map(seatMapper::toResponse).toList();
-        ApiResponse<List<SeatResponse>> response = ApiResponse.success("Seats retrieved by Screen successfully",seatResponses);
+    public ResponseEntity<ApiResponse<List<SeatResponse>>> getSeatsByScreen(
+            @PathVariable UUID screenId
+    ) {
+        List<SeatEntity> seats = seatService.getSeatsByScreen(screenId);
+
+        List<SeatResponse> seatResponses = seats.stream()
+                .map(seatMapper::toResponse)
+                .toList();
+
+        ApiResponse<List<SeatResponse>> response =
+                ApiResponse.success("Seats retrieved by Screen successfully", seatResponses);
+
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/seats")
-    public ResponseEntity<ApiResponse<List<SeatResponse>>> getAllSeats(){
-        List<Seat> seats = seatService.getAllSeats();
-        List<SeatResponse> seatResponses = seats.stream().map(seatMapper::toResponse).toList();
-        ApiResponse<List<SeatResponse>> response = ApiResponse.success("Seats retrieved successfully",seatResponses);
+    public ResponseEntity<ApiResponse<List<SeatResponse>>> getAllSeats() {
+        List<SeatEntity> seats = seatService.getAllSeats();
+
+        List<SeatResponse> seatResponses = seats.stream()
+                .map(seatMapper::toResponse)
+                .toList();
+
+        ApiResponse<List<SeatResponse>> response =
+                ApiResponse.success("Seats retrieved successfully", seatResponses);
+
         return ResponseEntity.ok(response);
     }
 }

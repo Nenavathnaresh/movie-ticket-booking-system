@@ -1,12 +1,12 @@
 package com.moviebooking.controller;
 
-import com.moviebooking.domain.model.Movie;
-import com.moviebooking.domain.model.Screen;
-import com.moviebooking.domain.model.Show;
 import com.moviebooking.dto.ApiResponse;
 import com.moviebooking.dto.ShowRequest;
 import com.moviebooking.dto.ShowResponse;
 import com.moviebooking.mapper.ShowMapper;
+import com.moviebooking.persistence.entity.MovieEntity;
+import com.moviebooking.persistence.entity.ScreenEntity;
+import com.moviebooking.persistence.entity.ShowEntity;
 import com.moviebooking.service.MovieService;
 import com.moviebooking.service.ScreenService;
 import com.moviebooking.service.ShowManagementService;
@@ -53,17 +53,27 @@ public class ShowController {
         this.showManagementService = showManagementService;
     }
 
+
     @PostMapping("/shows")
     public ResponseEntity<ApiResponse<ShowResponse>> scheduleShow(
             @Valid @RequestBody ShowRequest request
     ) {
-        Movie movie = movieService.getMovieById(request.getMovieId());
-        Screen screen = screenService.getScreenById(request.getScreenId());
-        Show show = showMapper.toEntity(request, movie, screen);
-        showManagementService.scheduleShow(show);
-        ShowResponse showResponse = showMapper.toResponse(show);
+        MovieEntity movie = movieService.getMovieById(request.getMovieId());
+        ScreenEntity screen = screenService.getScreenById(request.getScreenId());
+
+        ShowEntity show = showMapper.toEntity(request, movie, screen);
+
+        ShowEntity savedShow = showManagementService.scheduleShow(show);
+
+        // Fetch the saved show with movie, screen and theatre details.
+        ShowEntity showWithDetails =
+                showSearchService.getShowById(savedShow.getId());
+
+        ShowResponse showResponse = showMapper.toResponse(showWithDetails);
+
         ApiResponse<ShowResponse> response =
                 ApiResponse.success("Show scheduled successfully", showResponse);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -71,10 +81,13 @@ public class ShowController {
     public ResponseEntity<ApiResponse<ShowResponse>> getShowById(
             @PathVariable UUID showId
     ) {
-        Show show = showSearchService.getShowById(showId);
+        ShowEntity show = showSearchService.getShowById(showId);
+
         ShowResponse showResponse = showMapper.toResponse(show);
+
         ApiResponse<ShowResponse> response =
                 ApiResponse.success("Show retrieved successfully", showResponse);
+
         return ResponseEntity.ok(response);
     }
 
@@ -83,10 +96,22 @@ public class ShowController {
             @RequestParam(required = false) String movieTitle,
             @RequestParam(required = false) String city,
             @RequestParam(required = false) LocalDate date
-            ){
-        List<Show> shows = showSearchService.searchShows(movieTitle,city,date);
-        List<ShowResponse> showResponses = shows.stream().map(showMapper::toResponse).toList();
-        ApiResponse<List<ShowResponse>> response = ApiResponse.success("Shows retrieved successfully",showResponses);
+    ) {
+        List<ShowEntity> shows =
+                showSearchService.searchShows(movieTitle, city, date);
+
+        List<ShowResponse> showResponses =
+                shows.stream()
+                        .map(showMapper::toResponse)
+                        .toList();
+
+        ApiResponse<List<ShowResponse>> response =
+                ApiResponse.success(
+                        "Shows retrieved successfully",
+                        showResponses
+                );
+
         return ResponseEntity.ok(response);
     }
+
 }

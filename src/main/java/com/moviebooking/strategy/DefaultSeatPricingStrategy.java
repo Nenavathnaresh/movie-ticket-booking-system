@@ -2,6 +2,8 @@ package com.moviebooking.strategy;
 
 import com.moviebooking.domain.model.Seat;
 import com.moviebooking.domain.model.Show;
+import com.moviebooking.persistence.entity.SeatEntity;
+import com.moviebooking.persistence.entity.ShowEntity;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -9,7 +11,7 @@ import java.math.BigDecimal;
 @Component
 public class DefaultSeatPricingStrategy implements SeatPricingStrategy{
     @Override
-    public BigDecimal calculatePrice(Seat seat, Show show) {
+    public BigDecimal calculatePrice(SeatEntity seat, ShowEntity show) {
         // Validate seat and show
         // Calculate price based on seat.getSeatType()
         if (seat == null){

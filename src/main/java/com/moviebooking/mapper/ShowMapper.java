@@ -1,8 +1,9 @@
+
 package com.moviebooking.mapper;
 
-import com.moviebooking.domain.model.Movie;
-import com.moviebooking.domain.model.Screen;
-import com.moviebooking.domain.model.Show;
+import com.moviebooking.persistence.entity.MovieEntity;
+import com.moviebooking.persistence.entity.ScreenEntity;
+import com.moviebooking.persistence.entity.ShowEntity;
 import com.moviebooking.dto.ShowRequest;
 import com.moviebooking.dto.ShowResponse;
 import org.springframework.stereotype.Component;
@@ -10,23 +11,29 @@ import org.springframework.stereotype.Component;
 @Component
 public class ShowMapper {
 
-    public Show toEntity(ShowRequest request, Movie movie, Screen screen) {
+    public ShowEntity toEntity(
+            ShowRequest request,
+            MovieEntity movie,
+            ScreenEntity screen
+    ) {
         if (request == null) {
             throw new IllegalArgumentException("ShowRequest cannot be null");
         }
+
         if (movie == null) {
             throw new IllegalArgumentException("Movie cannot be null");
         }
+
         if (screen == null) {
             throw new IllegalArgumentException("Screen cannot be null");
         }
 
-        return new Show(movie, screen, request.getStartTime());
+        return new ShowEntity(movie, screen, request.getStartTime());
     }
 
-    public ShowResponse toResponse(Show show){
-        if (show == null){
-            throw new IllegalArgumentException("Show can't be null");
+    public ShowResponse toResponse(ShowEntity show) {
+        if (show == null) {
+            throw new IllegalArgumentException("Show cannot be null");
         }
 
         return new ShowResponse(
