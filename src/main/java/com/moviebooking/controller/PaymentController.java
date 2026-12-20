@@ -7,10 +7,13 @@ import com.moviebooking.dto.PaymentResponse;
 import com.moviebooking.dto.PaymentSuccessRequest;
 import com.moviebooking.mapper.PaymentMapper;
 import com.moviebooking.persistence.entity.PaymentEntity;
+import com.moviebooking.security.CustomUserDetails;
 import com.moviebooking.service.PaymentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -32,11 +35,13 @@ public class PaymentController {
 
     @PostMapping("/payments")
     public ResponseEntity<ApiResponse<PaymentResponse>> initiatePayment(
-            @Valid @RequestBody PaymentRequest request
+            @Valid @RequestBody PaymentRequest request,
+            @AuthenticationPrincipal CustomUserDetails currentUser
     ) {
         PaymentEntity payment = paymentService.initiatePayment(
                 request.getBookingId(),
-                request.getPaymentMethod()
+                request.getPaymentMethod(),
+                currentUser.getUser()
         );
 
         PaymentResponse paymentResponse =
@@ -51,6 +56,7 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/payments/{paymentId}/success")
     public ResponseEntity<ApiResponse<PaymentResponse>> handlePaymentSuccess(
             @PathVariable UUID paymentId,
@@ -82,6 +88,7 @@ public class PaymentController {
         );
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/payments/{paymentId}/failure")
     public ResponseEntity<ApiResponse<PaymentResponse>> handlePaymentFailure(
             @PathVariable UUID paymentId

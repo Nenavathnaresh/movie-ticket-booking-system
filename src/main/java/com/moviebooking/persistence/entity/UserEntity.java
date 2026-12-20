@@ -1,5 +1,7 @@
+
 package com.moviebooking.persistence.entity;
 
+import com.moviebooking.domain.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,14 +28,30 @@ public class UserEntity {
     @Column(name = "phone_number", nullable = false, length = 20)
     private String phoneNumber;
 
-    public UserEntity(String name, String email, String phoneNumber) {
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private UserRole role;
+
+    public UserEntity(
+            String name,
+            String email,
+            String phoneNumber,
+            String passwordHash
+    ) {
 
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("User name can not be null or blank");
+            throw new IllegalArgumentException(
+                    "User name cannot be null or blank"
+            );
         }
 
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("User email can not be null or blank");
+            throw new IllegalArgumentException(
+                    "User email cannot be null or blank"
+            );
         }
 
         if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
@@ -41,11 +59,44 @@ public class UserEntity {
         }
 
         if (phoneNumber == null || phoneNumber.isBlank()) {
-            throw new IllegalArgumentException("User phone number can not be null or blank");
+            throw new IllegalArgumentException(
+                    "User phone number cannot be null or blank"
+            );
+        }
+
+        if (passwordHash == null || passwordHash.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Password hash cannot be null or blank"
+            );
         }
 
         this.name = name.trim();
-        this.email = email.trim();
+        this.email = email.trim().toLowerCase();
         this.phoneNumber = phoneNumber.trim();
+        this.passwordHash = passwordHash;
+        this.role = UserRole.CUSTOMER;
+    }
+
+    public void updateProfile(String name, String phoneNumber) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be blank");
+        }
+
+        if (phoneNumber == null || phoneNumber.isBlank()) {
+            throw new IllegalArgumentException("Phone number cannot be blank");
+        }
+
+        this.name = name.trim();
+        this.phoneNumber = phoneNumber.trim();
+    }
+
+    public void changePassword(String newPasswordHash) {
+        if (newPasswordHash == null || newPasswordHash.isBlank()) {
+            throw new IllegalArgumentException(
+                    "New password hash cannot be blank"
+            );
+        }
+
+        this.passwordHash = newPasswordHash;
     }
 }

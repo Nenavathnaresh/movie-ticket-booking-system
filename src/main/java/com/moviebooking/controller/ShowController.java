@@ -14,6 +14,7 @@ import com.moviebooking.service.ShowSearchService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -53,7 +54,7 @@ public class ShowController {
         this.showManagementService = showManagementService;
     }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/shows")
     public ResponseEntity<ApiResponse<ShowResponse>> scheduleShow(
             @Valid @RequestBody ShowRequest request

@@ -8,6 +8,7 @@ import com.moviebooking.service.SeatService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,6 +33,7 @@ public class SeatController {
         this.seatMapper = seatMapper;
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/screens/{screenId}/seats")
     public ResponseEntity<ApiResponse<SeatResponse>> addSeat(
             @PathVariable UUID screenId,

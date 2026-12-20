@@ -1,8 +1,10 @@
+
 package com.moviebooking.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public class UserRequest {
 
@@ -20,10 +22,24 @@ public class UserRequest {
     )
     private final String phoneNumber;
 
-    public UserRequest(String name, String email, String phoneNumber) {
+    @NotBlank(message = "Password is required")
+    @Size(
+            min = 6,
+            max = 72,
+            message = "Password must contain between 6 and 72 characters"
+    )
+    private final String password;
+
+    public UserRequest(
+            String name,
+            String email,
+            String phoneNumber,
+            String password
+    ) {
         this.name = name;
         this.email = email;
         this.phoneNumber = phoneNumber;
+        this.password = password;
     }
 
     public String getName() {
@@ -36,5 +52,9 @@ public class UserRequest {
 
     public String getPhoneNumber() {
         return phoneNumber;
+    }
+
+    public String getPassword() {
+        return password;
     }
 }
