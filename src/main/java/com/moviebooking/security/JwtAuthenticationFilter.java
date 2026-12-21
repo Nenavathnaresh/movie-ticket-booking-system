@@ -1,6 +1,9 @@
 
 package com.moviebooking.security;
 
+import com.moviebooking.persistence.repository.RevokedAccessTokenRepository;
+import com.moviebooking.persistence.entity.UserEntity;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,19 +17,23 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.UUID;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
+    private final RevokedAccessTokenRepository revokedAccessTokenRepository;
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
-            CustomUserDetailsService userDetailsService
+            CustomUserDetailsService userDetailsService,
+            RevokedAccessTokenRepository revokedAccessTokenRepository
     ) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.revokedAccessTokenRepository = revokedAccessTokenRepository;
     }
 
     @Override
@@ -39,8 +46,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String authorizationHeader =
                 request.getHeader("Authorization");
 
-        // If Authorization header is missing or does not contain Bearer,
-        // continue without JWT authentication.
+        // Continue if Authorization header is missing or not Bearer.
         if (authorizationHeader == null ||
                 !authorizationHeader.startsWith("Bearer ")) {
 
@@ -52,10 +58,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
 
-            // Extract email from the token.
+            // Extract email from JWT.
             String email = jwtService.extractUsername(token);
 
-            // Authenticate only if the SecurityContext is currently empty.
             if (email != null &&
                     SecurityContextHolder.getContext()
                             .getAuthentication() == null) {
@@ -63,29 +68,42 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UserDetails userDetails =
                         userDetailsService.loadUserByUsername(email);
 
-                // Verify the token.
-                if (jwtService.isTokenValid(token, userDetails.getUsername())) {
+                if (userDetails instanceof CustomUserDetails customUserDetails
+                        && jwtService.isTokenValid(token, customUserDetails.getUser())) {
 
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    userDetails,
-                                    null,
-                                    userDetails.getAuthorities()
-                            );
+                    // Extract unique JWT ID.
+                    UUID jti = jwtService.extractTokenId(token);
 
-                    authentication.setDetails(
-                            new WebAuthenticationDetailsSource()
-                                    .buildDetails(request)
-                    );
+                    // Check whether this access token was revoked.
+                    boolean isRevoked =
+                            revokedAccessTokenRepository.existsByJti(jti);
 
-                    SecurityContextHolder.getContext()
-                            .setAuthentication(authentication);
+                    if (isRevoked) {
+                        SecurityContextHolder.clearContext();
+
+                    } else {
+
+                        UsernamePasswordAuthenticationToken authentication =
+                                new UsernamePasswordAuthenticationToken(
+                                        userDetails,
+                                        null,
+                                        userDetails.getAuthorities()
+                                );
+
+                        authentication.setDetails(
+                                new WebAuthenticationDetailsSource()
+                                        .buildDetails(request)
+                        );
+
+                        SecurityContextHolder.getContext()
+                                .setAuthentication(authentication);
+                    }
                 }
             }
 
         } catch (Exception exception) {
 
-            // Clear authentication if token parsing or user loading fails.
+            // Clear authentication if token parsing or validation fails.
             SecurityContextHolder.clearContext();
         }
 

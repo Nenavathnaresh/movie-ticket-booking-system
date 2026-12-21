@@ -35,6 +35,9 @@ public class UserEntity {
     @Column(nullable = false, length = 20)
     private UserRole role;
 
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion = 0;
+
     public UserEntity(
             String name,
             String email,
@@ -98,5 +101,9 @@ public class UserEntity {
         }
 
         this.passwordHash = newPasswordHash;
+    }
+
+    public void incrementTokenVersion() {
+        this.tokenVersion++;
     }
 }

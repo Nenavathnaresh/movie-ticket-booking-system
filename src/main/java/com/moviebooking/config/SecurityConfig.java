@@ -52,7 +52,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/users/register",
-                                "/api/auth/login"
+                                "/api/auth/login",
+                                "/api/auth/refresh"
                         ).permitAll()
 
                         // Public movie discovery endpoints
@@ -65,6 +66,8 @@ public class SecurityConfig {
 
                         // Error endpoint
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+//                        .requestMatchers("/api/auth/refresh").permitAll()
 
                         // All remaining endpoints require a valid JWT
                         .anyRequest().authenticated()

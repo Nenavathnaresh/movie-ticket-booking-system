@@ -13,6 +13,7 @@ public class LoginResponse {
     private final UserRole role;
     private final String token;
     private final String tokenType;
+    private final String refreshToken;
 
     public LoginResponse(
             UUID userId,
@@ -20,7 +21,8 @@ public class LoginResponse {
             String email,
             UserRole role,
             String token,
-            String tokenType
+            String tokenType,
+            String refreshToken
     ) {
         this.userId = userId;
         this.name = name;
@@ -28,6 +30,7 @@ public class LoginResponse {
         this.role = role;
         this.token = token;
         this.tokenType = tokenType;
+        this.refreshToken = refreshToken;
     }
 
     public UUID getUserId() {
@@ -52,5 +55,9 @@ public class LoginResponse {
 
     public String getTokenType() {
         return tokenType;
+    }
+
+    public String getRefreshToken() {
+        return refreshToken;
     }
 }

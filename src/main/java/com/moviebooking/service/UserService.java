@@ -6,12 +6,14 @@ import com.moviebooking.dto.UserRequest;
 import com.moviebooking.domain.enums.UserRole;
 import com.moviebooking.exception.ResourceNotFoundException;
 import com.moviebooking.persistence.entity.UserEntity;
+import com.moviebooking.persistence.repository.RefreshTokenRepository;
 import com.moviebooking.persistence.repository.UserJpaRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.moviebooking.dto.UserProfileUpdateRequest;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -21,10 +23,12 @@ public class UserService {
 
     private final UserJpaRepository userJpaRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     public UserService(
             UserJpaRepository userJpaRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            RefreshTokenRepository refreshTokenRepository
     ) {
         if (userJpaRepository == null) {
             throw new IllegalArgumentException(
@@ -38,8 +42,15 @@ public class UserService {
             );
         }
 
+        if (refreshTokenRepository == null) {
+            throw new IllegalArgumentException(
+                    "RefreshTokenRepository can't be null"
+            );
+        }
+
         this.userJpaRepository = userJpaRepository;
         this.passwordEncoder = passwordEncoder;
+        this.refreshTokenRepository = refreshTokenRepository;
     }
 
     @Transactional
@@ -170,5 +181,12 @@ public class UserService {
                 passwordEncoder.encode(request.getNewPassword());
 
         user.changePassword(newPasswordHash);
+        // Invalidate all previously issued access tokens.
+        user.incrementTokenVersion();
+        // Revoke all active refresh-token sessions.
+        refreshTokenRepository.revokeAllActiveTokens(
+                user.getId(),
+                LocalDateTime.now()
+        );
     }
 }

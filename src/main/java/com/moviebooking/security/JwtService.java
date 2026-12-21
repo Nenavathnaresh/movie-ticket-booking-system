@@ -1,4 +1,3 @@
-
 package com.moviebooking.security;
 
 import com.moviebooking.persistence.entity.UserEntity;
@@ -6,6 +5,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.Objects;
 
 @Service
 public class JwtService {
@@ -37,11 +38,14 @@ public class JwtService {
         Date expiration = new Date(
                 issuedAt.getTime() + jwtExpirationMs
         );
+        String jti = UUID.randomUUID().toString();
 
         return Jwts.builder()
                 .subject(user.getEmail())
                 .claim("userId", user.getId().toString())
                 .claim("role", user.getRole().name())
+                .claim("tokenVersion", user.getTokenVersion())
+                .id(jti)
                 .issuedAt(issuedAt)
                 .expiration(expiration)
                 .signWith(signingKey)
@@ -53,15 +57,20 @@ public class JwtService {
         return extractAllClaims(token).getSubject();
     }
 
-    // Validate JWT against the user's email.
+    // Validate JWT against the current database user.
     public boolean isTokenValid(
             String token,
-            String email
+            UserEntity user
     ) {
         try {
             Claims claims = extractAllClaims(token);
 
-            return claims.getSubject().equals(email)
+            Integer tokenVersion =
+                    claims.get("tokenVersion", Integer.class);
+
+            return Objects.equals(claims.getSubject(), user.getEmail())
+                    && tokenVersion != null
+                    && tokenVersion == user.getTokenVersion()
                     && claims.getExpiration().after(new Date());
 
         } catch (io.jsonwebtoken.JwtException |
@@ -79,5 +88,14 @@ public class JwtService {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    public UUID extractTokenId(String token) {
+        Claims claims = extractAllClaims(token);
+        return UUID.fromString(claims.getId());
+    }
+
+    public Date extractExpiration(String token) {
+        return extractAllClaims(token).getExpiration();
     }
 }
