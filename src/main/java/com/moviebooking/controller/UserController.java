@@ -1,8 +1,6 @@
 package com.moviebooking.controller;
 
-import com.moviebooking.dto.ApiResponse;
-import com.moviebooking.dto.UserRequest;
-import com.moviebooking.dto.UserResponse;
+import com.moviebooking.dto.*;
 import com.moviebooking.mapper.UserMapper;
 import com.moviebooking.persistence.entity.UserEntity;
 import com.moviebooking.service.UserService;
@@ -10,6 +8,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.moviebooking.security.CustomUserDetails;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -42,7 +43,21 @@ public class UserController {
 
     @GetMapping("/users/{userId}")
     public ResponseEntity<ApiResponse<UserResponse>> getUserById(
-            @PathVariable UUID userId) {
+            @PathVariable UUID userId,
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+
+        boolean isAdmin = currentUser.getAuthorities()
+                .stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!isAdmin &&
+                !currentUser.getUser().getId().equals(userId)) {
+            throw new AccessDeniedException(
+                    "You are not allowed to access this user's profile"
+            );
+        }
 
         UserEntity user = userService.getUserById(userId);
 
@@ -52,5 +67,43 @@ public class UserController {
                 ApiResponse.success("User retrieved successfully", userResponse);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/users/profile")
+    public ResponseEntity<ApiResponse<UserResponse>> updateUserProfile(
+            @Valid @RequestBody UserProfileUpdateRequest request,
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+        UserEntity updatedUser = userService.updateUserProfile(
+                currentUser.getUser().getId(),
+                request
+        );
+
+        UserResponse userResponse = userMapper.toResponse(updatedUser);
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "User profile updated successfully",
+                        userResponse
+                )
+        );
+    }
+
+    @PutMapping("/users/change-password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+        userService.changePassword(
+                currentUser.getUser().getId(),
+                request
+        );
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Password changed successfully",
+                        null
+                )
+        );
     }
 }

@@ -10,6 +10,7 @@ import com.moviebooking.service.ScreenService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,6 +37,7 @@ public class ScreenController {
         this.screenMapper = screenMapper;
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/theatres/{theatreId}/screens")
     public ResponseEntity<ApiResponse<ScreenResponse>> addScreen(
             @PathVariable UUID theatreId,
