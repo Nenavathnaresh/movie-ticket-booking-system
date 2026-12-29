@@ -3,6 +3,7 @@ package com.moviebooking.service;
 
 import com.moviebooking.exception.ResourceNotFoundException;
 import com.moviebooking.persistence.entity.TheatreEntity;
+import com.moviebooking.persistence.repository.ScreenJpaRepository;
 import com.moviebooking.persistence.repository.TheatreJpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,22 +15,27 @@ import java.util.UUID;
 public class TheatreService {
 
     private final TheatreJpaRepository theatreJpaRepository;
+    private final ScreenJpaRepository screenJpaRepository;
 
-    public TheatreService(TheatreJpaRepository theatreJpaRepository) {
-        if (theatreJpaRepository == null) {
+    public TheatreService(
+            TheatreJpaRepository theatreJpaRepository,
+            ScreenJpaRepository screenJpaRepository
+    ) {
+        if (theatreJpaRepository == null || screenJpaRepository == null) {
             throw new IllegalArgumentException(
-                    "TheatreJpaRepository cannot be null"
+                    "Repository dependencies cannot be null"
             );
         }
 
         this.theatreJpaRepository = theatreJpaRepository;
+        this.screenJpaRepository = screenJpaRepository;
     }
-
     @Transactional
     public TheatreEntity addTheatre(
             String name,
             String city,
-            String address
+            String address,
+            String imageUrl
     ) {
         if (name == null || name.isBlank()
                 || city == null || city.isBlank()
@@ -42,7 +48,8 @@ public class TheatreService {
         TheatreEntity theatre = new TheatreEntity(
                 name.trim(),
                 city.trim(),
-                address.trim()
+                address.trim(),
+                imageUrl
         );
 
         return theatreJpaRepository.save(theatre);
@@ -100,5 +107,18 @@ public class TheatreService {
     @Transactional(readOnly = true)
     public List<TheatreEntity> getAllTheatres() {
         return theatreJpaRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public int getScreenCount(UUID theatreId) {
+        if (theatreId == null) {
+            throw new IllegalArgumentException(
+                    "TheatreId cannot be null"
+            );
+        }
+
+        return Math.toIntExact(
+                screenJpaRepository.countByTheatre_Id(theatreId)
+        );
     }
 }

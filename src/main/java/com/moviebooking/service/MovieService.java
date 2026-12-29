@@ -32,35 +32,29 @@ public class MovieService {
     @Transactional(readOnly = true)
     public MovieEntity getMovieById(UUID movieId) {
         if (movieId == null) {
-            throw new IllegalArgumentException("MovieId cannot be null");
+            throw new IllegalArgumentException("Movie ID cannot be null");
         }
 
-        return movieJpaRepository.findById(movieId)
+        return movieJpaRepository.findByIdWithDetails(movieId)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Movie is not found with ID " + movieId
-                        )
+                        new ResourceNotFoundException("Movie not found: " + movieId)
                 );
     }
 
     @Transactional(readOnly = true)
     public MovieEntity getMovieByTitle(String title) {
         if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Title cannot be null or blank"
-            );
+            throw new IllegalArgumentException("Movie title cannot be empty");
         }
 
         return movieJpaRepository.findByTitleIgnoreCase(title.trim())
                 .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Movie is not found with title " + title
-                        )
+                        new ResourceNotFoundException("Movie not found: " + title)
                 );
     }
 
     @Transactional(readOnly = true)
     public List<MovieEntity> getAllMovies() {
-        return movieJpaRepository.findAll();
+        return movieJpaRepository.findAllWithDetails();
     }
 }

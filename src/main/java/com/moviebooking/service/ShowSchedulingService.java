@@ -1,5 +1,7 @@
+
 package com.moviebooking.service;
 
+import com.moviebooking.domain.enums.ScreenStatus;
 import com.moviebooking.exception.ResourceNotFoundException;
 import com.moviebooking.persistence.entity.ShowEntity;
 import com.moviebooking.persistence.repository.ShowJpaRepository;
@@ -30,12 +32,21 @@ public class ShowSchedulingService {
             throw new IllegalArgumentException("Show cannot be null");
         }
 
+        // Validate screen status
+        if (newShow.getScreen().getStatus() != ScreenStatus.ACTIVE) {
+            throw new IllegalStateException(
+                    "Cannot schedule a show on an inactive or maintenance screen"
+            );
+        }
+
+        // Validate show start time
         if (!newShow.getStartTime().isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException(
                     "Show start time must be in the future"
             );
         }
 
+        // Check screen scheduling conflicts
         boolean overlappingShow =
                 showJpaRepository.existsOverlappingShow(
                         newShow.getScreen().getId(),

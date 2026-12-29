@@ -1,4 +1,3 @@
-
 package com.moviebooking.persistence.entity;
 
 import jakarta.persistence.*;
@@ -27,8 +26,20 @@ public class TheatreEntity {
     @Column(nullable = false, length = 300)
     private String address;
 
-    public TheatreEntity(String name, String city, String address) {
+    @Column(name = "image_url", columnDefinition = "TEXT")
+    private String imageUrl;
 
+    // Keep the old constructor for backward compatibility
+    public TheatreEntity(String name, String city, String address) {
+        this(name, city, address, null);
+    }
+
+    public TheatreEntity(
+            String name,
+            String city,
+            String address,
+            String imageUrl
+    ) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException(
                     "Theatre name cannot be null or empty"
@@ -50,5 +61,6 @@ public class TheatreEntity {
         this.name = name.trim();
         this.city = city.trim();
         this.address = address.trim();
+        this.imageUrl = imageUrl;
     }
 }

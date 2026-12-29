@@ -45,11 +45,12 @@ public class TheatreController {
         TheatreEntity theatre = theatreService.addTheatre(
                 request.getName(),
                 request.getCity(),
-                request.getAddress()
+                request.getAddress(),
+                request.getImageUrl()
         );
 
         TheatreResponse theatreResponse =
-                theatreMapper.toResponse(theatre);
+                theatreMapper.toResponse(theatre, theatreService.getScreenCount(theatre.getId()));
 
         ApiResponse<TheatreResponse> response =
                 ApiResponse.success(
@@ -68,7 +69,7 @@ public class TheatreController {
                 theatreService.getTheatreById(theatreId);
 
         TheatreResponse theatreResponse =
-                theatreMapper.toResponse(theatre);
+                theatreMapper.toResponse(theatre, theatreService.getScreenCount(theatre.getId()));
 
         ApiResponse<TheatreResponse> response =
                 ApiResponse.success(
@@ -87,7 +88,7 @@ public class TheatreController {
                 theatreService.getTheatreByName(name);
 
         TheatreResponse theatreResponse =
-                theatreMapper.toResponse(theatre);
+                theatreMapper.toResponse(theatre, theatreService.getScreenCount(theatre.getId()));
 
         ApiResponse<TheatreResponse> response =
                 ApiResponse.success(
@@ -105,10 +106,12 @@ public class TheatreController {
         List<TheatreEntity> theatres =
                 theatreService.getTheatresByCity(city);
 
-        List<TheatreResponse> theatreResponses =
-                theatres.stream()
-                        .map(theatreMapper::toResponse)
-                        .toList();
+        List<TheatreResponse> theatreResponses = theatres.stream()
+                .map(theatre -> theatreMapper.toResponse(
+                        theatre,
+                        theatreService.getScreenCount(theatre.getId())
+                ))
+                .toList();
 
         ApiResponse<List<TheatreResponse>> response =
                 ApiResponse.success(
@@ -125,10 +128,12 @@ public class TheatreController {
         List<TheatreEntity> theatres =
                 theatreService.getAllTheatres();
 
-        List<TheatreResponse> theatreResponses =
-                theatres.stream()
-                        .map(theatreMapper::toResponse)
-                        .toList();
+        List<TheatreResponse> theatreResponses = theatres.stream()
+                .map(theatre -> theatreMapper.toResponse(
+                        theatre,
+                        theatreService.getScreenCount(theatre.getId())
+                ))
+                .toList();
 
         ApiResponse<List<TheatreResponse>> response =
                 ApiResponse.success(

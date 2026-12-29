@@ -1,27 +1,48 @@
 package com.moviebooking.dto;
 
 import com.moviebooking.domain.enums.ScreenType;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public class ScreenRequest {
 
     @NotBlank(message = "Name is required")
-    private final String name;
+    private String name;
 
     @NotNull(message = "ScreenType is required")
-    private final ScreenType screenType;
+    private ScreenType screenType;
 
-    public ScreenRequest(String name, ScreenType screenType) {
-        this.name = name;
-        this.screenType = screenType;
+    @Min(value = 0, message = "Display order cannot be negative")
+    private int displayOrder;
+
+    public ScreenRequest() {
     }
 
-    public @NotBlank(message = "Name is required") String getName() {
+    public ScreenRequest(
+            String name,
+            ScreenType screenType,
+            int displayOrder
+    ) {
+        this.name = name;
+        this.screenType = screenType;
+        this.displayOrder = displayOrder;
+    }
+
+    // Backward compatibility
+    public ScreenRequest(String name, ScreenType screenType) {
+        this(name, screenType, 0);
+    }
+
+    public String getName() {
         return name;
     }
 
-    public @NotNull(message = "ScreenType is required") ScreenType getScreenType() {
+    public ScreenType getScreenType() {
         return screenType;
+    }
+
+    public int getDisplayOrder() {
+        return displayOrder;
     }
 }
