@@ -1,0 +1,43 @@
+@if (mode$ | async; as mode) {
+<div class="auth-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true"
+    [attr.aria-label]="mode === 'login' ? 'Sign in to Cineverse' : 'Create a Cineverse account'">
+
+    <div class="auth-modal-shell">
+
+        <button type="button" class="modal-close-btn" (click)="close()" aria-label="Close popup">
+            <lucide-icon name="x" [size]="19"></lucide-icon>
+        </button>
+
+        <div class="auth-mode-tabs" role="tablist" aria-label="Authentication mode">
+            <span class="tab-glider" [class.register-active]="mode === 'register'"></span>
+
+            <button type="button" role="tab" [attr.aria-selected]="mode === 'login'"
+                [class.active]="mode === 'login'" (click)="switchTo('login')">
+                Login
+            </button>
+
+            <button type="button" role="tab" [attr.aria-selected]="mode === 'register'"
+                [class.active]="mode === 'register'" (click)="switchTo('register')">
+                Register
+            </button>
+        </div>
+
+        <div class="auth-modal-body">
+            @if (mode === 'login') {
+            <div class="auth-pane-anim">
+                <app-login [isModal]="true" [successBanner]="(bannerMessage$ | async) || ''"
+                    (switchToRegister)="switchTo('register')" (authSuccess)="close()"></app-login>
+            </div>
+            } @else {
+            <div class="auth-pane-anim">
+                <app-register [isModal]="true"
+                    (switchToLogin)="switchTo('login')"
+                    (registered)="authModalService.switchMode('login', $event)"></app-register>
+            </div>
+            }
+        </div>
+
+    </div>
+
+</div>
+}

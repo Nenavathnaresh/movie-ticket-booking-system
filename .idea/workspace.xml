@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="a4320311-b643-4856-8e0c-0002eb54f8b8" name="Changes" comment="Added standarded api response and modified code">
+      <change beforePath="$PROJECT_DIR$/.gitattributes" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.mvn/wrapper/maven-wrapper.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/mvnw" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/mvnw.cmd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/MovieTicketBookingSystemApplication.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/config/PasswordConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/config/SecurityConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/AuthController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/BookingController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/MovieController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/PaymentController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/ScreenController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/SeatAvailabilityController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/SeatController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/ShowController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/ShowSeatController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/TheatreController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/TicketController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/controller/UserController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/BookingSortField.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/BookingStatus.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/MovieSortField.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/MovieStatus.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/PaymentMethod.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/PaymentStatus.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/ScreenStatus.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/ScreenType.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/SeatType.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/ShowSeatStatus.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/SortDirection.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/TicketStatus.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/enums/UserRole.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/model/Booking.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/model/Movie.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/model/Payment.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/model/Screen.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/model/Seat.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/model/Show.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/model/ShowSeat.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/model/Theatre.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/model/Ticket.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/domain/model/User.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/ApiResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/BookingDetailsResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/BookingRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/BookingResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/BookingSeatResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/ChangePasswordRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/MovieCastRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/MovieCastResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/MovieRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/MovieResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/PageResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/PaymentRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/PaymentResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/PaymentSuccessRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/ScreenRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/ScreenResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/SeatAvailabilityResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/SeatRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/SeatResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/ShowRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/ShowResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/ShowSeatResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/TheatreRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/TheatreResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/TicketResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/UserProfileUpdateRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/UserRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/UserResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/auth/LoginRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/auth/LoginResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/auth/LogoutRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/auth/RefreshTokenRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/dto/auth/RefreshTokenResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/exception/AccessDeniedException.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/exception/GlobalExceptionHandler.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/exception/ResourceNotFoundException.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/BookingDetailsMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/BookingMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/MovieMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/PaymentMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/ScreenMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/SeatAvailabilityMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/SeatMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/ShowMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/ShowSeatMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/TheatreMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/TicketMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/mapper/UserMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/BookingEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/MovieCastEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/MovieEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/PaymentEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/RefreshTokenEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/RevokedAccessTokenEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/ScreenEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/SeatEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/ShowEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/ShowSeatEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/TheatreEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/TicketEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/entity/UserEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/BookingJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/MovieJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/PaymentJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/RefreshTokenRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/RevokedAccessTokenRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/ScreenJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/SeatJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/ShowJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/ShowSeatJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/TheatreJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/TicketJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/repository/UserJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/specification/BookingSpecification.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/persistence/specification/MovieSpecification.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/repository/BookingRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/repository/MovieRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/repository/PaymentRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/repository/ScreenRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/repository/SeatRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/repository/ShowRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/repository/ShowSeatRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/repository/TheatreRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/repository/TicketRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/repository/UserRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/security/CustomUserDetails.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/security/CustomUserDetailsService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/security/JwtAuthenticationFilter.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/security/JwtService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/security/RefreshTokenService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/security/TokenCleanupScheduler.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/AuthService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/BookingDetailsService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/BookingSearchService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/BookingService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/MovieSearchService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/MovieService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/PaymentService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/ScreenService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/SeatLockCleanupScheduler.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/SeatLockCleanupService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/SeatService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/ShowManagementService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/ShowSchedulingService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/ShowSearchService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/ShowSeatAvailabilityService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/ShowSeatGenerationService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/TheatreService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/TicketService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/service/UserService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/strategy/DefaultSeatPricingStrategy.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/moviebooking/strategy/SeatPricingStrategy.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V10__create_tickets_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V11__add_show_seat_user_foreign_keys.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V12__add_seats_screen_index.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V13__add_show_seat_state_consistency_check.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V14__add_authentication_fields_to_users.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V15__add_token_version_to_users.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V16__create_refresh_tokens_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V17__create_revoked_access_tokens_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V18__expand_movie_details.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V19__add_movie_status_and_featured.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V1__create_movies_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V20__add_movie_subtitle.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V21__add_theatre_image_url.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V22__enhance_screens_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V2__create_theatres_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V3__create_screens_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V4__create_seats_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V5__create_shows_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V6__create_show_seats_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V7__create_users_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V8__create_bookings_tables.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V9__create_payments_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/moviebooking/MovieTicketBookingSystemApplicationTests.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/moviebooking/domain/model/ShowSeatTest.java" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Enum" />
+        <option value="Interface" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="feature/entity-dto-updates" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Nenavathnaresh&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Nenavathnaresh/movie-ticket-booking-system.git&quot;,
+    &quot;accountId&quot;: &quot;7bf0a94b-8e6c-422e-99d1-c62f3e8a1f6a&quot;
+  }
+}</component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.000000262714652" />
+      <entry key="MS500" value="1.0482944093529991" />
+      <entry key="S2" value="1.468785548228555" />
+      <entry key="S5" value="1.738566637617517" />
+      <entry key="S10" value="1.8593989979151226" />
+      <entry key="S30" value="1.9507469648467193" />
+      <entry key="S60" value="1.9750638260466016" />
+      <entry key="M2" value="1.9944375649419972" />
+      <entry key="M5" value="3.2516700140131056" />
+      <entry key="M10" value="9.401078691381237" />
+      <entry key="M15" value="15.63203466786398" />
+      <entry key="M30" value="29.240918824536493" />
+      <entry key="H1" value="47.53000465485437" />
+      <entry key="H2" value="68.01475681554868" />
+      <entry key="H4" value="84.81211887812171" />
+      <entry key="D1" value="144.37619726774886" />
+      <entry key="W1" value="1044.1489220235426" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="4.664631392530803E-265" />
+      <entry key="S30" value="2.123878402309399E-88" />
+      <entry key="S60" value="3.235306856403459E-44" />
+      <entry key="M2" value="4.236901259506618E-22" />
+      <entry key="M5" value="1.3121185645863267E-8" />
+      <entry key="M10" value="6.336020849962253E-4" />
+      <entry key="M15" value="0.02498973941114457" />
+      <entry key="M30" value="1.0275054056949606" />
+      <entry key="H1" value="6.6906050206854095" />
+      <entry key="H2" value="17.158365318571693" />
+      <entry key="H4" value="27.78438194572305" />
+      <entry key="D1" value="69.78004173581884" />
+      <entry key="W1" value="1643.9739754775471" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.8467453124935012" />
+      <entry key="MS500" value="0.9778308146493668" />
+      <entry key="S2" value="1.3122397773540653" />
+      <entry key="S5" value="1.631049982644568" />
+      <entry key="S10" value="1.794812286561423" />
+      <entry key="S30" value="1.9263977177598197" />
+      <entry key="S60" value="1.9625075686307436" />
+      <entry key="M2" value="1.9880613211547091" />
+      <entry key="M5" value="3.2490420022487716" />
+      <entry key="M10" value="9.400139675872023" />
+      <entry key="M15" value="15.655701657473468" />
+      <entry key="M30" value="30.26678266341702" />
+      <entry key="H1" value="54.21768602763236" />
+      <entry key="H2" value="85.16979503690263" />
+      <entry key="H4" value="112.59390383924855" />
+      <entry key="D1" value="214.1550226800042" />
+      <entry key="W1" value="2688.118412965686" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 8,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3NJanSCqB2VrjlMgjJuePzU9GhB" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.MovieTicketBookingSystem.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.MovieTicketBookingSystemApplicationTests.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ShowSeatTest.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;Spring Boot.MovieTicketBookingSystemApplication.executor&quot;: &quot;Run&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feature/frontend-project&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/JAVA/movie-ticket-booking-system&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Global Libraries&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;org.jetbrains.plugins.github.ui.GithubSettingsConfigurable&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Program Files\\JetBrains\\IntelliJ IDEA 2026.3\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external&quot;
+  }
+}</component>
+  <component name="RunManager" selected="Application.MovieTicketBookingSystem">
+    <configuration name="MovieTicketBookingSystem" type="Application" factoryName="Application">
+      <envs>
+        <env name="JWT_REFRESH_TOKEN_EXPIRATION" value="604800000" />
+        <env name="JWT_ACCESS_TOKEN_EXPIRATION" value="900000" />
+        <env name="JWT_SECRET" value="6zQzUT0KDZtTTGUFkazi5bj17DPmnlQu+yNqwvR7NhU=" />
+      </envs>
+      <option name="MAIN_CLASS_NAME" value="com.moviebooking.MovieTicketBookingSystemApplication" />
+      <module name="movie-ticket-booking-system" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/backend" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ShowSeatTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="movie-ticket-booking-system" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.moviebooking.domain.model.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.moviebooking.domain.model" />
+      <option name="MAIN_CLASS_NAME" value="com.moviebooking.domain.model.ShowSeatTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <list>
+      <item itemvalue="Application.MovieTicketBookingSystem" />
+      <item itemvalue="JUnit.ShowSeatTest" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="JUnit.ShowSeatTest" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.200" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="a4320311-b643-4856-8e0c-0002eb54f8b8" name="Changes" comment="" />
+      <created>1796967792333</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796967792333</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Implemented movie show search and available show seats" />
+    <MESSAGE value="Implemented Initiating payment,Handling successful payment, Handling failed payment, Cancelling bookings and coordinating refunds." />
+    <MESSAGE value="Implemented global exceptions, bookings, seat availability, show search, register." />
+    <MESSAGE value="Implemented payment controller, mapper, request and response dto." />
+    <MESSAGE value="Implemented spring validation and few api ends points." />
+    <MESSAGE value="Implemented consistance api response format across all controllers." />
+    <MESSAGE value="Implemented booking sorting and filtering by bookingTime, Amount, status etc." />
+    <MESSAGE value="Implemented booking details request and response." />
+    <MESSAGE value="Implemented ticket generation and retrivals." />
+    <MESSAGE value="Implemented ticket cancellation." />
+    <MESSAGE value="Implemented Movie Search feature." />
+    <MESSAGE value="Implemented Movie management feature." />
+    <MESSAGE value="Implemented Theatre management feature." />
+    <MESSAGE value="Implemented Screen management feature." />
+    <MESSAGE value="Implemented Seat management feature." />
+    <MESSAGE value="Implemented Show management feature." />
+    <MESSAGE value="Implemented ShowSeat management feature." />
+    <MESSAGE value="Modified Seat locking failure messages." />
+    <MESSAGE value="added spring-data-jpa and postgresql in pom.xml" />
+    <MESSAGE value="migrated the application from in-memory to postgreSQL and tested with all the api endpoins" />
+    <MESSAGE value="Implemented authentication, authorisation, update profile and change password features" />
+    <MESSAGE value="Implemented refresh token,logout features" />
+    <MESSAGE value="Added CORS origin in securityConfig to allow fronted featch the api" />
+    <MESSAGE value="Added standarded api response and modified code" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added standarded api response and modified code" />
+  </component>
+</project>

@@ -1,0 +1,287 @@
+<section class="bookings-page">
+
+    <div class="container bookings-container">
+
+        <!-- Page Banner -->
+        <div class="page-header">
+            <div>
+                <span class="eyebrow">YOUR CINEVERSE</span>
+                <h1>My Bookings</h1>
+                <p>All your movie experiences, tickets, and history in one place.</p>
+
+                <div class="breadcrumb">
+                    <a routerLink="/">Home</a>
+                    <span>/</span>
+                    <span>My Bookings</span>
+                </div>
+            </div>
+
+            <a routerLink="/movies" class="explore-btn">
+                <i-lucide name="clapperboard" [size]="18"></i-lucide>
+                Explore Movies
+            </a>
+        </div>
+
+        <!-- Loading Skeletons -->
+        @if (loading) {
+        <div class="booking-list" aria-hidden="true">
+            @for (item of [1, 2, 3]; track item) {
+            <div class="booking-card skeleton-card">
+                <div class="booking-main">
+                    <div class="skeleton skel-icon"></div>
+                    <div class="movie-info">
+                        <div class="skeleton skel-line"></div>
+                        <div class="skeleton skel-line short"></div>
+                        <div class="skeleton skel-line medium"></div>
+                    </div>
+                </div>
+                <div class="booking-footer">
+                    <div class="skeleton skel-line short"></div>
+                    <div class="skeleton skel-btn"></div>
+                </div>
+            </div>
+            }
+        </div>
+        }
+
+        @else if (errorMessage) {
+        <div class="state-card error-state">
+            <div class="state-icon">
+                <i-lucide name="alert-circle" [size]="30"></i-lucide>
+            </div>
+
+            <h2>Unable to load bookings</h2>
+            <p>{{ errorMessage }}</p>
+
+            <button class="retry-btn" (click)="retry()">
+                <i-lucide name="refresh-cw" [size]="16"></i-lucide>
+                Try Again
+            </button>
+        </div>
+        }
+
+        @else {
+
+        <!-- Summary -->
+        <div class="booking-summary">
+            <div>
+                <span class="summary-label">TOTAL BOOKINGS</span>
+                <h2>{{ totalElements }}</h2>
+            </div>
+
+            <div class="summary-icon">
+                <i-lucide name="ticket-check" [size]="24"></i-lucide>
+            </div>
+        </div>
+
+        <!-- Booking Filters -->
+        <div class="booking-filters">
+
+            <div class="filter-header">
+                <div>
+                    <h2>Booking History</h2>
+                    <p>Filter and manage your movie bookings.</p>
+                </div>
+
+                <button type="button" class="clear-filters-btn" (click)="clearFilters()">
+                    <i-lucide name="rotate-ccw" [size]="15"></i-lucide>
+                    Clear Filters
+                </button>
+            </div>
+
+            <div class="filter-controls">
+
+                <!-- Status -->
+                <div class="filter-group">
+                    <label for="bookingStatus">Booking Status</label>
+
+                    <select id="bookingStatus" [value]="selectedStatus"
+                        (change)="onStatusChange($any($event.target).value)">
+
+                        <option value="ALL">All Bookings</option>
+                        <option value="CONFIRMED">Confirmed</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="CANCELLED">Cancelled</option>
+                        <option value="FAILED">Failed</option>
+                    </select>
+                </div>
+
+                <!-- From Date -->
+                <div class="filter-group">
+                    <label for="fromDate">From Date</label>
+
+                    <input id="fromDate" type="date" [value]="fromDate" (change)="fromDate = $any($event.target).value">
+                </div>
+
+                <!-- To Date -->
+                <div class="filter-group">
+                    <label for="toDate">To Date</label>
+
+                    <input id="toDate" type="date" [value]="toDate" (change)="toDate = $any($event.target).value">
+                </div>
+
+                <!-- Sorting -->
+                <div class="filter-group">
+                    <label for="bookingSort">Sort By</label>
+
+                    <select id="bookingSort" [value]="sortDirection" (change)="onSortChange($any($event.target).value)">
+
+                        <option value="DESC">Newest First</option>
+                        <option value="ASC">Oldest First</option>
+                    </select>
+                </div>
+
+                <button type="button" class="apply-filters-btn" (click)="applyFilters()" [disabled]="loading">
+                    <i-lucide name="filter" [size]="16"></i-lucide>
+                    Apply
+                </button>
+
+            </div>
+        </div>
+
+        @if (bookings.length === 0) {
+        <div class="state-card empty-state">
+            <div class="state-icon">
+                <i-lucide name="ticket" [size]="34"></i-lucide>
+            </div>
+
+            <h2>{{ hasActiveFilters ? 'No matching bookings' : 'No bookings yet' }}</h2>
+            <p>
+                {{ hasActiveFilters
+                    ? 'Try adjusting or clearing your filters to see more bookings.'
+                    : 'Your next cinematic experience is waiting. Explore movies and book your favourite seats.' }}
+            </p>
+
+            @if (hasActiveFilters) {
+            <button type="button" class="retry-btn" (click)="clearFilters()">
+                Clear Filters
+            </button>
+            } @else {
+            <a routerLink="/movies" class="explore-btn">
+                Explore Movies
+            </a>
+            }
+        </div>
+        } @else {
+        <div class="booking-list">
+
+            @for (booking of bookings; track booking.bookingId; let i = $index) {
+            <article class="booking-card card-3d-enter" [ngClass]="'card-' + getStatusClass(booking.bookingStatus)"
+                [style.animationDelay.ms]="i * 65">
+
+                <div class="booking-main">
+
+                    <div class="movie-icon">
+                        <i-lucide name="clapperboard" [size]="26"></i-lucide>
+                    </div>
+
+                    <div class="movie-info">
+                        <div class="movie-heading">
+                            <h2>{{ booking.movieTitle }}</h2>
+
+                            <span class="booking-status" [ngClass]="getStatusClass(booking.bookingStatus)">
+                                {{ booking.bookingStatus }}
+                            </span>
+                        </div>
+
+                        <p class="theatre-name">
+                            <i-lucide name="map-pin" [size]="15"></i-lucide>
+                            {{ booking.theatreName }}
+                        </p>
+
+                        <div class="booking-details">
+
+                            <div class="detail-item">
+                                <i-lucide name="calendar-days" [size]="15"></i-lucide>
+                                <span>{{ booking.showStartTime | date:'dd MMM yyyy' }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <i-lucide name="clock" [size]="15"></i-lucide>
+                                <span>{{ booking.showStartTime | date:'hh:mm a' }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <i-lucide name="monitor" [size]="15"></i-lucide>
+                                <span>{{ booking.screenName }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <i-lucide name="armchair" [size]="15"></i-lucide>
+                                <span>{{ getSeatLabel(booking.seatNumbers) }}</span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="booking-footer">
+
+                    <div class="booking-reference">
+                        <span>BOOKING ID</span>
+                        <strong>{{ booking.bookingId }}</strong>
+
+                        <small>
+                            Booked on {{ booking.bookingTime | date:'dd MMM yyyy, hh:mm a' }}
+                        </small>
+                    </div>
+
+                    <div class="footer-right">
+                        <div class="booking-amount">
+                            <span>TOTAL AMOUNT</span>
+                            <strong>{{ booking.totalAmount | currency:'INR':'symbol':'1.2-2' }}</strong>
+                        </div>
+
+                        <a [routerLink]="['/booking-details', booking.bookingId]" class="view-details-btn">
+                            View Details →
+                        </a>
+                    </div>
+
+                </div>
+
+            </article>
+            }
+
+            <!-- Pagination -->
+            @if (totalPages > 1) {
+            <div class="pagination">
+
+                <div class="pagination-info">
+                    Showing
+                    {{ currentPage * pageSize + 1 }} -
+                    {{ currentPage * pageSize + bookings.length }}
+                    of {{ totalElements }} bookings
+                </div>
+
+                <div class="pagination-controls">
+
+                    <button type="button" class="page-arrow" [disabled]="isFirstPage || loading"
+                        (click)="goToPage(currentPage - 1)" aria-label="Previous page">
+                        <i-lucide name="chevron-left" [size]="17"></i-lucide>
+                    </button>
+
+                    @for (page of pageNumbers; track page) {
+                    <button type="button" class="page-number" [class.active]="currentPage === page" [disabled]="loading"
+                        (click)="goToPage(page)">
+                        {{ page + 1 }}
+                    </button>
+                    }
+
+                    <button type="button" class="page-arrow" [disabled]="isLastPage || loading"
+                        (click)="goToPage(currentPage + 1)" aria-label="Next page">
+                        <i-lucide name="chevron-right" [size]="17"></i-lucide>
+                    </button>
+
+                </div>
+
+            </div>
+            }
+
+        </div>
+        }
+        }
+
+    </div>
+
+</section>

@@ -1,0 +1,150 @@
+<footer #footerRoot class="site-footer" [class.in-view]="isInView">
+
+    <div class="footer-glow footer-glow-primary" aria-hidden="true"></div>
+    <div class="footer-glow footer-glow-secondary" aria-hidden="true"></div>
+
+    <div class="container footer-inner">
+
+        <!-- Compact CTA Banner -->
+        <div class="footer-cta reveal-item" style="--stagger: 0;">
+            <div class="cta-copy">
+                <span class="cta-eyebrow">
+                    <span class="cta-dot" aria-hidden="true"></span>
+                    CINEMA EXPERIENCE
+                </span>
+                <h3>Ready for your next movie night?</h3>
+                <p>Explore the latest releases, pick your favourite theatre and reserve seats in seconds.</p>
+            </div>
+
+            <div class="cta-actions">
+                <a routerLink="/movies" class="cta-btn cta-btn-primary">
+                    <lucide-icon name="film" [size]="16"></lucide-icon>
+                    <span>Browse Movies</span>
+                </a>
+                <a routerLink="/theatres" class="cta-btn cta-btn-ghost">
+                    <lucide-icon name="building-2" [size]="16"></lucide-icon>
+                    <span>Find Theatres</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-content">
+
+            <!-- Brand -->
+            <div class="footer-brand reveal-item" style="--stagger: 1;">
+
+                <a routerLink="/" class="brand" aria-label="Cineverse Home">
+                    <span class="brand-icon">
+                        <lucide-icon name="clapperboard" [size]="21"></lucide-icon>
+                    </span>
+
+                    <span class="brand-name">
+                        CINE<span>VERSE</span>
+                    </span>
+                </a>
+
+                <p class="brand-tagline">
+                    Your ultimate destination for discovering movies,
+                    exploring theatres and booking unforgettable
+                    cinematic experiences.
+                </p>
+
+                <div class="social-links">
+
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"
+                        aria-label="Instagram" class="social-btn social-instagram">
+                        <lucide-icon name="instagram" [size]="18"></lucide-icon>
+                    </a>
+
+                    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"
+                        aria-label="Facebook" class="social-btn social-facebook">
+                        <lucide-icon name="facebook" [size]="18"></lucide-icon>
+                    </a>
+
+                    <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"
+                        aria-label="YouTube" class="social-btn social-youtube">
+                        <lucide-icon name="youtube" [size]="18"></lucide-icon>
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- Quick Links -->
+            <nav class="footer-column reveal-item" style="--stagger: 2;" aria-label="Explore Cineverse">
+
+                <h4>Explore</h4>
+
+                <a routerLink="/">Home</a>
+                <a routerLink="/movies">Movies</a>
+                <a routerLink="/theatres">Theatres</a>
+                <a routerLink="/bookings">My Bookings</a>
+
+            </nav>
+
+
+            <!-- Account -->
+            <nav class="footer-column reveal-item" style="--stagger: 3;" aria-label="Account links">
+
+                <h4>Account</h4>
+
+                <a routerLink="/login" (click)="openLogin($event)">Login</a>
+                <a routerLink="/register" (click)="openRegister($event)">Register</a>
+                <a routerLink="/profile">My Profile</a>
+                <a routerLink="/bookings">Booking History</a>
+
+            </nav>
+
+
+            <!-- Contact -->
+            <div class="footer-column footer-contact reveal-item" style="--stagger: 4;">
+
+                <h4>Get In Touch</h4>
+
+                <a href="mailto:support@cineverse.example" class="contact-item">
+                    <span class="contact-icon">
+                        <lucide-icon name="mail" [size]="16"></lucide-icon>
+                    </span>
+                    <span class="contact-text">support&#64;cineverse.example</span>
+                </a>
+
+                <div class="contact-item">
+                    <span class="contact-icon">
+                        <lucide-icon name="phone" [size]="16"></lucide-icon>
+                    </span>
+                    <span class="contact-text">Customer Support</span>
+                </div>
+
+                <div class="contact-item">
+                    <span class="contact-icon">
+                        <lucide-icon name="map-pin" [size]="16"></lucide-icon>
+                    </span>
+                    <span class="contact-text">India</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom reveal-item" style="--stagger: 5;">
+
+            <p class="copyright">
+                © {{ currentYear }} <span class="copyright-brand">Cineverse</span>. All rights reserved.
+            </p>
+
+            <div class="bottom-links">
+                <a href="#privacy">Privacy Policy</a>
+                <a href="#terms">Terms &amp; Conditions</a>
+                <button type="button" class="back-to-top" (click)="scrollToTop()" aria-label="Back to top">
+                    <span>Top</span>
+                    <span class="top-arrow" aria-hidden="true">↑</span>
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</footer>

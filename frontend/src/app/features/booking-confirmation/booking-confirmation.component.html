@@ -1,0 +1,233 @@
+<main class="confirmation-page">
+
+    @if (isLoading) {
+    <section class="success-header skeleton-header" aria-hidden="true">
+        <div class="skeleton skel-circle"></div>
+        <div class="skeleton skel-title"></div>
+        <div class="skeleton skel-line"></div>
+    </section>
+    <section class="ticket skeleton-ticket" aria-hidden="true">
+        <div class="ticket-header">
+            <div class="skeleton skel-pill"></div>
+            <div class="skeleton skel-pill short"></div>
+        </div>
+        <div class="ticket-movie">
+            <div class="skeleton skel-art"></div>
+            <div style="flex: 1;">
+                <div class="skeleton skel-line"></div>
+                <div class="skeleton skel-line short"></div>
+            </div>
+        </div>
+        <div class="ticket-info-grid">
+            <div class="skeleton skel-box"></div>
+            <div class="skeleton skel-box"></div>
+        </div>
+    </section>
+    } @else if (errorMessage && !booking) {
+    <section class="success-header error-card">
+        <div class="success-icon status-failed">!</div>
+        <h1>Unable to Load Booking</h1>
+        <p>{{ errorMessage }}</p>
+        <div class="ticket-actions">
+            <button type="button" class="print-button" (click)="retry()">Retry</button>
+            <a routerLink="/bookings" class="home-button">My Bookings</a>
+        </div>
+    </section>
+    } @else if (booking) {
+
+    <!-- Status Header -->
+    <section class="success-header">
+
+        <div class="success-icon icon-pop" [class.status-confirmed]="booking.bookingStatus === 'CONFIRMED'"
+            [class.status-pending]="booking.bookingStatus === 'PENDING'"
+            [class.status-failed]="booking.bookingStatus === 'CANCELLED' || booking.bookingStatus === 'FAILED'">
+            {{ headerIcon }}
+        </div>
+
+        <h1>{{ headerTitle }}</h1>
+
+        <p>{{ headerMessage }}</p>
+
+        <span class="booking-reference">
+            Booking ID: {{ booking.bookingId }}
+        </span>
+
+    </section>
+
+    @if (actionMessage) {
+    <p class="feedback-banner">{{ actionMessage }}</p>
+    }
+
+    @if (errorMessage) {
+    <p class="feedback-banner feedback-error">{{ errorMessage }}</p>
+    }
+
+    <!-- Ticket Summary -->
+    <section class="ticket ticket-3d-enter">
+
+        <!-- Ticket Header -->
+        <div class="ticket-header">
+
+            <div class="brand">
+                <span class="brand-icon">▶</span>
+                <span class="brand-text">CINE<span>VERSE</span></span>
+            </div>
+
+            <span class="ticket-status" [class.status-confirmed]="booking.bookingStatus === 'CONFIRMED'"
+                [class.status-pending]="booking.bookingStatus === 'PENDING'"
+                [class.status-failed]="booking.bookingStatus === 'CANCELLED' || booking.bookingStatus === 'FAILED'">
+                {{ booking.bookingStatus }}
+            </span>
+
+        </div>
+
+        <!-- Movie Details -->
+        <div class="ticket-movie">
+
+            <div class="movie-art">🎬</div>
+
+            <div>
+                <span class="ticket-label">MOVIE</span>
+                <h2>{{ booking.movieTitle }}</h2>
+                <div class="movie-tags">
+                    <span>{{ booking.movieLanguage }}</span>
+                    <span>{{ booking.movieGenre }}</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ticket-divider">
+            <span class="cutout left"></span>
+            <span class="cutout right"></span>
+        </div>
+
+        <!-- Theatre Information -->
+        <div class="ticket-info-grid">
+
+            <div class="info-cell">
+                <span class="ticket-label">THEATRE</span>
+                <strong>{{ booking.theatreName }}</strong>
+            </div>
+
+            <div class="info-cell">
+                <span class="ticket-label">SCREEN</span>
+                <strong>{{ booking.screenName }}</strong>
+            </div>
+
+            <div class="info-cell">
+                <span class="ticket-label">DATE</span>
+                <strong>{{ formatDate(booking.showStartTime) }}</strong>
+            </div>
+
+            <div class="info-cell">
+                <span class="ticket-label">SHOWTIME</span>
+                <strong>{{ formatTime(booking.showStartTime) }}</strong>
+            </div>
+
+            <div class="info-cell">
+                <span class="ticket-label">SEATS</span>
+                <strong>{{ formattedSeats }}</strong>
+            </div>
+
+            <div class="info-cell">
+                <span class="ticket-label">TOTAL AMOUNT</span>
+                <strong class="total-amount-text">{{ formatAmount(booking.totalAmount) }}</strong>
+            </div>
+
+        </div>
+
+        <div class="ticket-divider">
+            <span class="cutout left"></span>
+            <span class="cutout right"></span>
+        </div>
+
+        <!-- Booking Reference -->
+        <div class="ticket-footer">
+
+            <div>
+                <span class="ticket-label">PAYMENT DETAILS</span>
+                @if (booking.payment; as payment) {
+                <strong>{{ payment.paymentId }}</strong>
+                <p>Payment method: {{ payment.paymentMethod }}</p>
+                <p>Payment status: {{ payment.paymentStatus }}</p>
+                @if (payment.transactionId) {
+                <p>Transaction ID: {{ payment.transactionId }}</p>
+                }
+                } @else {
+                <strong>Pending Payment</strong>
+                <p>No payment initiated yet.</p>
+                }
+            </div>
+
+            <div class="qr-placeholder">
+                <div class="qr-pattern"></div>
+                <span>{{ booking.bookingStatus }}</span>
+            </div>
+
+        </div>
+
+        <div class="ticket-bottom">
+            <p>Thank you for booking with Cineverse!</p>
+            <span>Please arrive before your showtime.</span>
+        </div>
+
+    </section>
+
+    <!-- Admin Payment Verification Controls -->
+    @if (isAdmin && booking.payment?.paymentStatus === 'INITIATED') {
+    <section class="ticket admin-panel">
+        <span class="ticket-label">ADMIN PAYMENT VERIFICATION</span>
+        <div class="admin-controls">
+            <input type="text" [(ngModel)]="transactionId" placeholder="Transaction ID" class="admin-input" />
+            <button type="button" class="print-button" [disabled]="isUpdating || !transactionId.trim()"
+                (click)="markPaymentSuccess()">
+                Mark Payment Success
+            </button>
+            <button type="button" class="home-button" [disabled]="isUpdating"
+                (click)="markPaymentFailure()">
+                Mark Payment Failed
+            </button>
+        </div>
+    </section>
+    }
+
+    <!-- Actions -->
+    <div class="ticket-actions">
+
+        @if (booking.bookingStatus === 'CONFIRMED') {
+        <a [routerLink]="['/ticket', booking.bookingId]" class="print-button">
+            View Ticket →
+        </a>
+        <button type="button" class="home-button" (click)="printTicket()">
+            Print Summary
+        </button>
+        } @else if (booking.bookingStatus === 'PENDING' && !booking.payment) {
+        <a routerLink="/payment" [queryParams]="{ bookingId: booking.bookingId }" class="print-button">
+            Complete Payment →
+        </a>
+        <button type="button" class="home-button btn-danger-outline" [disabled]="isUpdating" (click)="cancelBooking()">
+            Cancel Booking
+        </button>
+        } @else if (booking.bookingStatus === 'PENDING') {
+        <button type="button" class="print-button" (click)="loadBooking()">
+            Refresh Status
+        </button>
+        <button type="button" class="home-button btn-danger-outline" [disabled]="isUpdating" (click)="cancelBooking()">
+            Cancel Booking
+        </button>
+        }
+
+        <a [routerLink]="['/booking-details', booking.bookingId]" class="home-button">
+            Booking Details
+        </a>
+
+        <a routerLink="/bookings" class="home-button">
+            My Bookings
+        </a>
+
+    </div>
+
+    }
+
+</main>

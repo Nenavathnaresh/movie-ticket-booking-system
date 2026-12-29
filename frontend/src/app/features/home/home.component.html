@@ -1,0 +1,423 @@
+<!-- Featured Movie Hero Carousel -->
+@if (isLoading && featuredMovies.length === 0) {
+<section class="container hero-section hero-skeleton" aria-hidden="true">
+    <div class="hero-skeleton-content">
+        <div class="skeleton skel-pill"></div>
+        <div class="skeleton skel-title"></div>
+        <div class="skeleton skel-meta"></div>
+        <div class="skeleton skel-desc"></div>
+        <div class="hero-skeleton-actions">
+            <div class="skeleton skel-btn"></div>
+            <div class="skeleton skel-btn"></div>
+        </div>
+    </div>
+</section>
+} @else if (featuredMovies.length > 0) {
+<section class="container hero-section" [class.hero-paused]="isHeroPaused"
+    (mouseenter)="pauseHeroAutoSlide()" (mouseleave)="resumeHeroAutoSlide()"
+    (touchstart)="onHeroTouchStart($event)" (touchend)="onHeroTouchEnd($event)"
+    aria-label="Featured movies carousel">
+
+    @for (movie of featuredMovies; track movie.id; let i = $index) {
+    <div class="hero-slide" [class.active]="i === activeHeroIndex"
+        [attr.aria-hidden]="i !== activeHeroIndex">
+
+        <div class="hero-slide-bg" [style.backgroundImage]="getHeroBackdropStyle(movie)"></div>
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <div class="hero-details">
+                <span class="hero-tag">
+                    <span class="live-dot"></span>
+                    {{ (movie.subtitle || 'FEATURED MOVIE').toUpperCase() }}
+                </span>
+
+                <h1>{{ movie.title }}</h1>
+
+                <div class="hero-meta">
+                    @if (movie.rating && movie.rating > 0) {
+                    <span class="rating">★ {{ movie.rating }}/10</span>
+                    }
+                    @if (movie.genres.length > 0) {
+                    <span>{{ formatGenres(movie.genres) }}</span>
+                    }
+                    @if (movie.durationInMinutes > 0) {
+                    <span>{{ formatDuration(movie.durationInMinutes) }}</span>
+                    }
+                    <span>{{ movie.language }}</span>
+                </div>
+
+                @if (movie.overview) {
+                <p class="hero-description">{{ movie.overview }}</p>
+                }
+
+                <div class="hero-actions">
+                    <a routerLink="/movies" class="btn btn-primary btn-lg">
+                        Explore Movies
+                    </a>
+                    <a [routerLink]="['/movies', movie.id]" class="btn btn-outline btn-lg">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    @if (featuredMovies.length > 1) {
+    <button type="button" class="hero-nav-btn hero-nav-prev"
+        (click)="prevHeroSlide()" aria-label="Previous featured movie">
+        &#8249;
+    </button>
+
+    <button type="button" class="hero-nav-btn hero-nav-next"
+        (click)="nextHeroSlide()" aria-label="Next featured movie">
+        &#8250;
+    </button>
+
+    <div class="hero-controls">
+        <span class="hero-counter">
+            {{ activeHeroIndex + 1 < 10 ? '0' + (activeHeroIndex + 1) : activeHeroIndex + 1 }}
+            /
+            {{ featuredMovies.length < 10 ? '0' + featuredMovies.length : featuredMovies.length }}
+        </span>
+
+        <div class="hero-indicator" role="tablist" aria-label="Featured movie slides">
+            @for (movie of featuredMovies; track movie.id; let i = $index) {
+            <button type="button" class="indicator" [class.active]="i === activeHeroIndex"
+                role="tab" [attr.aria-selected]="i === activeHeroIndex"
+                [attr.aria-label]="'Show ' + movie.title"
+                (click)="goToHeroSlide(i)">
+                @if (i === activeHeroIndex) {
+                <span class="indicator-progress"></span>
+                }
+            </button>
+            }
+        </div>
+    </div>
+    }
+</section>
+}
+
+
+<!-- Browse by Genre -->
+<section class="container section genre-section reveal-section" data-reveal="genres"
+    [class.in-view]="isSectionRevealed('genres')">
+    <div class="section-heading">
+        <div>
+            <span class="section-eyebrow">DISCOVER YOUR MOOD</span>
+            <h2>Browse by Genre</h2>
+            <p>Find movies that match your mood.</p>
+        </div>
+    </div>
+
+    <div class="genre-grid">
+        @for (genre of genres; track genre.name) {
+        <button type="button" class="genre-card" [class.selected]="selectedGenre === genre.name"
+            (click)="selectGenre(genre.name)">
+            <span class="genre-icon">{{ genre.icon }}</span>
+            <span>{{ genre.name }}</span>
+        </button>
+        }
+    </div>
+</section>
+
+
+<!-- Now Showing -->
+<section class="container section now-showing-section reveal-section" id="now-showing"
+    data-reveal="now-showing" [class.in-view]="isSectionRevealed('now-showing')">
+    <div class="section-heading">
+        <div>
+            <span class="section-eyebrow">FIND YOUR NEXT FAVOURITE</span>
+            <h2>Now Showing</h2>
+            <p>Explore the movies playing in cinemas right now.</p>
+        </div>
+
+        <a routerLink="/movies" class="view-all-link">
+            View All Movies <span>→</span>
+        </a>
+    </div>
+
+    <!-- Movie Search -->
+    <div class="movie-search-area">
+        <div class="movie-search-box">
+            <span class="search-symbol">⌕</span>
+            <input type="search" name="movieSearch" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()"
+                placeholder="Search by movie, genre or language..." aria-label="Search movies">
+
+            @if (searchTerm) {
+            <button type="button" class="clear-search" (click)="searchTerm = ''; onSearchChange()"
+                aria-label="Clear search">
+                ✕
+            </button>
+            }
+        </div>
+
+        <button type="button" class="clear-filters" (click)="clearFilters()"
+            [disabled]="!searchTerm && selectedGenre === 'All'">
+            Clear filters
+        </button>
+    </div>
+
+    <div class="active-filter-row">
+        <span class="filter-label">Genre:</span>
+
+        @for (genre of genres; track genre.name) {
+        <button type="button" class="filter-chip" [class.active]="selectedGenre === genre.name"
+            (click)="selectGenre(genre.name)">
+            {{ genre.name }}
+        </button>
+        }
+    </div>
+
+    @if (isLoading) {
+    <div class="movie-grid skeleton-row" aria-hidden="true">
+        @for (item of [1, 2, 3, 4, 5]; track item) {
+        <div class="movie-card skeleton-card">
+            <div class="skeleton skel-poster"></div>
+            <div class="movie-info">
+                <div class="skeleton skel-line"></div>
+                <div class="skeleton skel-line short"></div>
+            </div>
+        </div>
+        }
+    </div>
+    } @else if (errorMessage) {
+    <div class="empty-state">
+        <span class="empty-state-icon">⚠️</span>
+        <h3>Unable to load movies</h3>
+        <p>{{ errorMessage }}</p>
+        <button type="button" class="btn btn-primary" (click)="retry()">
+            Retry
+        </button>
+    </div>
+    } @else {
+    <p class="results-count">
+        Showing {{ filteredMovies.length }}
+        {{ filteredMovies.length === 1 ? 'movie' : 'movies' }}
+    </p>
+
+    @if (filteredMovies.length > 0) {
+    <div class="movie-carousel">
+        <button type="button" class="carousel-btn carousel-btn-left" [class.hidden]="!canScrollLeft"
+            [disabled]="!canScrollLeft" (click)="scrollMovies('left')" aria-label="Scroll movies left">
+            &#8249;
+        </button>
+
+        <div #moviesRow class="movie-grid" (scroll)="onMoviesScroll()">
+            @for (movie of filteredMovies; track movie.id) {
+            <article class="movie-card">
+                <div class="movie-poster-wrapper">
+                    <img class="movie-poster" [src]="getPosterUrl(movie.posterUrl)"
+                        [alt]="movie.title + ' movie poster'" loading="lazy" (error)="onPosterError($event)">
+
+                    @if (movie.rating !== null && movie.rating > 0) {
+                    <span class="poster-rating">★ {{ movie.rating }}</span>
+                    }
+
+                    <div class="poster-overlay">
+                        <a [routerLink]="['/movies', movie.id]" class="btn btn-primary book-button">
+                            Book Tickets
+                        </a>
+                    </div>
+                </div>
+
+                <div class="movie-info">
+                    <h3>{{ movie.title }}</h3>
+                    <p class="movie-genre">{{ formatGenres(movie.genres) }}</p>
+
+                    <div class="movie-meta">
+                        @if (movie.durationInMinutes > 0) {
+                        <span>{{ formatDuration(movie.durationInMinutes) }}</span>
+                        }
+                        <span>{{ movie.language }}</span>
+                    </div>
+                </div>
+            </article>
+            }
+        </div>
+
+        <button type="button" class="carousel-btn carousel-btn-right" [class.hidden]="!canScrollRight"
+            [disabled]="!canScrollRight" (click)="scrollMovies('right')" aria-label="Scroll movies right">
+            &#8250;
+        </button>
+    </div>
+    } @else {
+    <div class="empty-state">
+        <span class="empty-state-icon">🎬</span>
+        <h3>No movies found</h3>
+        <p>Try another search term or choose a different genre.</p>
+        <button type="button" class="btn btn-primary" (click)="clearFilters()">
+            Clear Filters
+        </button>
+    </div>
+    }
+    }
+</section>
+
+
+<!-- Coming Soon -->
+<section class="container section upcoming-section reveal-section" data-reveal="upcoming"
+    [class.in-view]="isSectionRevealed('upcoming')">
+    <div class="section-heading">
+        <div>
+            <span class="section-eyebrow">GET READY FOR THE BIG SCREEN</span>
+            <h2>Coming Soon</h2>
+            <p>Movies we're looking forward to.</p>
+        </div>
+
+        <a routerLink="/movies" class="view-all-link">
+            Explore All <span>→</span>
+        </a>
+    </div>
+
+    @if (isLoading) {
+    <div class="upcoming-grid skeleton-row" aria-hidden="true">
+        @for (item of [1, 2, 3, 4]; track item) {
+        <div class="upcoming-card skeleton-card">
+            <div class="skeleton skel-poster"></div>
+            <div class="upcoming-info">
+                <div class="skeleton skel-line"></div>
+                <div class="skeleton skel-line short"></div>
+            </div>
+        </div>
+        }
+    </div>
+    } @else if (!errorMessage && upcomingMovies.length > 0) {
+    <div class="movie-carousel">
+        <button type="button" class="carousel-btn carousel-btn-left"
+            [class.hidden]="!canScrollUpcomingLeft" [disabled]="!canScrollUpcomingLeft"
+            (click)="scrollUpcoming('left')" aria-label="Scroll upcoming movies left">
+            &#8249;
+        </button>
+
+        <div #upcomingRow class="upcoming-grid" (scroll)="onUpcomingScroll()">
+            @for (movie of upcomingMovies; track movie.id) {
+            <article class="upcoming-card">
+                <div class="upcoming-poster-wrapper">
+                    <img [src]="getPosterUrl(movie.posterUrl)" [alt]="movie.title + ' poster'" loading="lazy"
+                        (error)="onPosterError($event)">
+
+                    <span class="coming-soon-badge">COMING SOON</span>
+                </div>
+
+                <div class="upcoming-info">
+                    <h3>{{ movie.title }}</h3>
+                    <p>{{ formatGenres(movie.genres) }}</p>
+
+                    <div class="upcoming-footer">
+                        <span>{{ movie.releaseYear || 'Coming Soon' }}</span>
+                        <span>{{ movie.language }}</span>
+                    </div>
+                </div>
+            </article>
+            }
+        </div>
+
+        <button type="button" class="carousel-btn carousel-btn-right"
+            [class.hidden]="!canScrollUpcomingRight" [disabled]="!canScrollUpcomingRight"
+            (click)="scrollUpcoming('right')" aria-label="Scroll upcoming movies right">
+            &#8250;
+        </button>
+    </div>
+    } @else if (!errorMessage) {
+    <div class="empty-state">
+        <span class="empty-state-icon">🎬</span>
+        <h3>No upcoming movies yet</h3>
+        <p>Check back soon for new releases.</p>
+    </div>
+    }
+</section>
+
+
+<!-- Popular Theatres -->
+<section class="theatre-section reveal-section" data-reveal="theatres"
+    [class.in-view]="isSectionRevealed('theatres')">
+    <div class="container section">
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">WATCH IT ON THE BIG SCREEN</span>
+                <h2>Popular Theatres</h2>
+                <p>Explore cinema experiences around your city.</p>
+            </div>
+
+            <a routerLink="/theatres" class="view-all-link">
+                View All Theatres <span>→</span>
+            </a>
+        </div>
+
+        @if (isLoadingTheatres) {
+        <div class="theatre-grid skeleton-row" aria-hidden="true">
+            @for (item of [1, 2, 3]; track item) {
+            <div class="theatre-card skeleton-card">
+                <div class="skeleton skel-theatre-img"></div>
+                <div class="theatre-info">
+                    <div class="skeleton skel-line"></div>
+                    <div class="skeleton skel-line short"></div>
+                </div>
+            </div>
+            }
+        </div>
+        } @else if (theatreErrorMessage) {
+        <div class="empty-state">
+            <span class="empty-state-icon">⚠️</span>
+            <h3>Unable to load theatres</h3>
+            <p>{{ theatreErrorMessage }}</p>
+            <button type="button" class="btn btn-primary" (click)="retryTheatres()">
+                Retry
+            </button>
+        </div>
+        } @else if (theatres.length > 0) {
+        <div class="movie-carousel">
+            <button type="button" class="carousel-btn carousel-btn-left theatre-carousel-btn"
+                [class.hidden]="!canScrollTheatresLeft" [disabled]="!canScrollTheatresLeft"
+                (click)="scrollTheatres('left')" aria-label="Scroll theatres left">
+                &#8249;
+            </button>
+
+            <div #theatresRow class="theatre-grid" (scroll)="onTheatresScroll()">
+                @for (theatre of theatres; track theatre.theatreId) {
+                <article class="theatre-card">
+                    <div class="theatre-image-wrapper">
+                        <img [src]="getTheatreImageUrl(theatre.imageUrl)" [alt]="theatre.name" loading="lazy"
+                            (error)="onTheatreImageError($event)">
+                    </div>
+
+                    <div class="theatre-info">
+                        <h3>{{ theatre.name }}</h3>
+
+                        <p class="theatre-location">
+                            <span>📍</span>
+                            {{ theatre.address || theatre.city }}
+                        </p>
+
+                        <div class="theatre-details">
+                            <span>{{ formatScreens(theatre.screens) }}</span>
+                            <div class="theatre-formats">
+                                <span>{{ theatre.city }}</span>
+                            </div>
+                        </div>
+
+                        <a routerLink="/theatres" [queryParams]="{ theatreId: theatre.theatreId }" class="theatre-link">
+                            Explore Theatre →
+                        </a>
+                    </div>
+                </article>
+                }
+            </div>
+
+            <button type="button" class="carousel-btn carousel-btn-right theatre-carousel-btn"
+                [class.hidden]="!canScrollTheatresRight" [disabled]="!canScrollTheatresRight"
+                (click)="scrollTheatres('right')" aria-label="Scroll theatres right">
+                &#8250;
+            </button>
+        </div>
+        } @else {
+        <div class="empty-state">
+            <span class="empty-state-icon">🏛️</span>
+            <h3>No theatres available</h3>
+            <p>Check back soon for cinema locations.</p>
+        </div>
+        }
+    </div>
+</section>

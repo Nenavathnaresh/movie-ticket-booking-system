@@ -1,0 +1,188 @@
+<section class="profile-page">
+    <div class="container profile-container">
+
+        <!-- Page Banner -->
+        <header class="page-banner">
+            <div class="banner-left">
+                <span class="avatar-lg">{{ getUserInitials(user?.name) }}</span>
+
+                <div>
+                    <span class="eyebrow">YOUR CINEVERSE</span>
+                    <h1>{{ user?.name || 'My Account' }}</h1>
+                    <p>{{ user?.email || 'Manage your personal information and security settings.' }}</p>
+                </div>
+            </div>
+
+            <a routerLink="/bookings" class="bookings-pill-btn">
+                <lucide-icon name="ticket" [size]="16"></lucide-icon>
+                <span>My Bookings</span>
+            </a>
+        </header>
+
+        @if (successMessage) {
+        <div class="success-alert">{{ successMessage }}</div>
+        }
+
+        @if (errorMessage) {
+        <div class="error-alert">{{ errorMessage }}</div>
+        }
+
+        @if (isLoading) {
+
+        <div class="profile-grid" aria-hidden="true">
+            <div class="profile-card skeleton-card">
+                <div class="skeleton skel-title"></div>
+                <div class="skeleton skel-input"></div>
+                <div class="skeleton skel-input"></div>
+                <div class="skeleton skel-btn"></div>
+            </div>
+            <div class="profile-card skeleton-card">
+                <div class="skeleton skel-title"></div>
+                <div class="skeleton skel-input"></div>
+                <div class="skeleton skel-input"></div>
+                <div class="skeleton skel-input"></div>
+                <div class="skeleton skel-btn"></div>
+            </div>
+        </div>
+
+        } @else {
+
+        <div class="profile-grid">
+
+            <!-- Personal Information -->
+            <div class="profile-card card-3d-enter" style="animation-delay: 40ms;">
+
+                <div class="card-heading">
+                    <span class="card-icon">
+                        <lucide-icon name="user-round" [size]="18"></lucide-icon>
+                    </span>
+                    <div>
+                        <h2>Personal Information</h2>
+                        <p>Keep your contact details up to date.</p>
+                    </div>
+                </div>
+
+                @if (user) {
+                <div class="user-email">
+                    <lucide-icon name="mail" [size]="15"></lucide-icon>
+                    <span>{{ user.email }}</span>
+                </div>
+                }
+
+                <form [formGroup]="profileForm" (ngSubmit)="updateProfile()">
+
+                    <div class="form-group">
+                        <label for="profile-name">Full Name</label>
+
+                        <input id="profile-name" type="text" formControlName="name"
+                            placeholder="Enter your full name" autocomplete="name" />
+
+                        @if (
+                        profileForm.controls.name.touched &&
+                        profileForm.controls.name.hasError('required')
+                        ) {
+                        <small>Name is required.</small>
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-phone">Phone Number</label>
+
+                        <input id="profile-phone" type="tel" formControlName="phoneNumber"
+                            placeholder="Enter your phone number" autocomplete="tel" />
+
+                        @if (
+                        profileForm.controls.phoneNumber.touched &&
+                        profileForm.controls.phoneNumber.hasError('required')
+                        ) {
+                        <small>Phone number is required.</small>
+                        }
+                    </div>
+
+                    <button type="submit" class="submit-btn" [disabled]="isUpdating">
+                        {{ isUpdating ? 'Saving...' : 'Save Changes' }}
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- Change Password -->
+            <div class="profile-card card-3d-enter" style="animation-delay: 120ms;">
+
+                <div class="card-heading">
+                    <span class="card-icon">🔒</span>
+                    <div>
+                        <h2>Change Password</h2>
+                        <p>Use a strong password to keep your account safe.</p>
+                    </div>
+                </div>
+
+                <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+
+                        <div class="password-wrap">
+                            <input id="currentPassword" [type]="showCurrentPassword ? 'text' : 'password'"
+                                formControlName="currentPassword" placeholder="Enter current password"
+                                autocomplete="current-password" />
+                            <button type="button" class="eye-btn"
+                                (click)="showCurrentPassword = !showCurrentPassword"
+                                [attr.aria-label]="showCurrentPassword ? 'Hide current password' : 'Show current password'">
+                                <lucide-icon [name]="showCurrentPassword ? 'eye-off' : 'eye'" [size]="16"></lucide-icon>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+
+                        <div class="password-wrap">
+                            <input id="newPassword" [type]="showNewPassword ? 'text' : 'password'"
+                                formControlName="newPassword" placeholder="Create a new password"
+                                autocomplete="new-password" />
+                            <button type="button" class="eye-btn"
+                                (click)="showNewPassword = !showNewPassword"
+                                [attr.aria-label]="showNewPassword ? 'Hide new password' : 'Show new password'">
+                                <lucide-icon [name]="showNewPassword ? 'eye-off' : 'eye'" [size]="16"></lucide-icon>
+                            </button>
+                        </div>
+
+                        @if (
+                        passwordForm.controls.newPassword.touched &&
+                        passwordForm.controls.newPassword.hasError('minlength')
+                        ) {
+                        <small>Use at least 6 characters.</small>
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmNewPassword">Confirm New Password</label>
+
+                        <div class="password-wrap">
+                            <input id="confirmNewPassword" [type]="showConfirmPassword ? 'text' : 'password'"
+                                formControlName="confirmNewPassword" placeholder="Confirm new password"
+                                autocomplete="new-password" />
+                            <button type="button" class="eye-btn"
+                                (click)="showConfirmPassword = !showConfirmPassword"
+                                [attr.aria-label]="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'">
+                                <lucide-icon [name]="showConfirmPassword ? 'eye-off' : 'eye'" [size]="16"></lucide-icon>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" [disabled]="isChangingPassword">
+                        {{ isChangingPassword ? 'Updating...' : 'Change Password' }}
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        }
+
+    </div>
+</section>

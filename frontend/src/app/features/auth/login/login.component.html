@@ -1,0 +1,86 @@
+<div [class.auth-page]="!isModal">
+
+    <div [class.auth-card]="!isModal" [class.auth-modal-content]="isModal">
+
+        <div class="auth-heading">
+
+            <span class="brand-icon">
+                <lucide-icon name="clapperboard" [size]="23"></lucide-icon>
+            </span>
+
+            <h1>Welcome Back!</h1>
+
+            <p>Sign in to continue your movie experience.</p>
+
+        </div>
+
+        @if (successBanner) {
+        <div class="success-alert">
+            {{ successBanner }}
+        </div>
+        }
+
+        @if (errorMessage) {
+        <div class="error-alert">
+            {{ errorMessage }}
+        </div>
+        }
+
+        <form [formGroup]="loginForm" (ngSubmit)="submitLogin()">
+
+            <div class="form-group">
+
+                <label for="login-email">Email Address</label>
+
+                <input id="login-email" type="email" formControlName="email" placeholder="Enter your email"
+                    autocomplete="email" />
+
+                @if (email.touched && email.hasError('required')) {
+                <small class="field-error">Email is required.</small>
+                }
+
+                @if (email.touched && email.hasError('email')) {
+                <small class="field-error">Enter a valid email address.</small>
+                }
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="login-password">Password</label>
+
+                <div class="password-input-wrap">
+                    <input id="login-password" [type]="showPassword ? 'text' : 'password'"
+                        formControlName="password" placeholder="Enter your password"
+                        autocomplete="current-password" />
+
+                    <button type="button" class="password-toggle" (click)="togglePasswordVisibility()"
+                        [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                        <lucide-icon [name]="showPassword ? 'eye-off' : 'eye'" [size]="17"></lucide-icon>
+                    </button>
+                </div>
+
+                @if (password.touched && password.hasError('required')) {
+                <small class="field-error">Password is required.</small>
+                }
+
+            </div>
+
+            <button type="submit" class="login-btn" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Signing in...' : 'Sign In' }}
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+
+            <p>
+                Don't have an account?
+                <a routerLink="/register" (click)="onSwitchToRegister($event)">Create Account</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>

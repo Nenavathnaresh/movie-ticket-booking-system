@@ -1,0 +1,190 @@
+<div class="ticket-page">
+    <div class="container ticket-inner">
+
+        <!-- Page Banner -->
+        <header class="page-header">
+            <a *ngIf="ticket" [routerLink]="['/booking-details', ticket.bookingDetails.bookingId]" class="back-link">
+                ← Back to Booking Details
+            </a>
+
+            <span class="header-eyebrow">DIGITAL ADMISSION PASS</span>
+            <h1>Your Movie Ticket</h1>
+            <p>Your booking confirmation and official cinema pass.</p>
+        </header>
+
+        <!-- Loading Skeleton -->
+        <article class="movie-ticket skeleton-ticket" *ngIf="isLoading" aria-hidden="true">
+            <div class="ticket-header">
+                <div class="skeleton skel-pill"></div>
+                <div class="skeleton skel-line short"></div>
+            </div>
+            <div class="ticket-movie">
+                <div class="skeleton skel-art"></div>
+                <div style="flex: 1;">
+                    <div class="skeleton skel-line short"></div>
+                    <div class="skeleton skel-title"></div>
+                    <div class="skeleton skel-line medium"></div>
+                </div>
+            </div>
+            <div class="ticket-information">
+                <div class="skeleton skel-box"></div>
+                <div class="skeleton skel-box"></div>
+            </div>
+        </article>
+
+        <!-- Error -->
+        <div class="state-container error-state" *ngIf="!isLoading && errorMessage">
+            <div class="error-icon">!</div>
+            <h2>Unable to load ticket</h2>
+            <p>{{ errorMessage }}</p>
+
+            <div class="state-actions">
+                <button type="button" class="primary-button" (click)="retry()">
+                    Try Again
+                </button>
+
+                <a routerLink="/bookings" class="secondary-button">
+                    My Bookings
+                </a>
+            </div>
+        </div>
+
+        <!-- Ticket -->
+        <ng-container *ngIf="!isLoading && !errorMessage && ticket">
+
+            <div class="ticket-actions no-print">
+                <span class="ticket-status">
+                    <span class="status-dot"></span>
+                    {{ ticket.ticketStatus }}
+                </span>
+
+                <button type="button" class="print-button" (click)="printTicket()">
+                    <span>🖨</span>
+                    Print Ticket
+                </button>
+            </div>
+
+            <article class="movie-ticket ticket-3d-enter">
+
+                <!-- Ticket Header -->
+                <div class="ticket-header">
+                    <div class="brand">
+                        <span class="brand-icon">▶</span>
+                        <span class="brand-text">CINE<span>VERSE</span></span>
+                    </div>
+
+                    <span class="ticket-badge">MOVIE ADMISSION TICKET</span>
+                </div>
+
+                <!-- Movie -->
+                <div class="ticket-movie">
+                    <div class="movie-art">
+                        <span>🎬</span>
+                    </div>
+
+                    <div class="movie-info">
+                        <span class="eyebrow">NOW ADMITTING</span>
+                        <h2>{{ ticket.bookingDetails.movieTitle }}</h2>
+
+                        <div class="movie-tags">
+                            <span>{{ ticket.bookingDetails.movieLanguage }}</span>
+                            <span>{{ ticket.bookingDetails.movieGenre }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Perforation -->
+                <div class="ticket-divider">
+                    <span class="cutout left"></span>
+                    <span class="cutout right"></span>
+                </div>
+
+                <!-- Show Information -->
+                <div class="ticket-information">
+
+                    <div class="ticket-field">
+                        <span class="field-label">THEATRE</span>
+                        <strong>{{ ticket.bookingDetails.theatreName }}</strong>
+                    </div>
+
+                    <div class="ticket-field">
+                        <span class="field-label">SCREEN</span>
+                        <strong>{{ ticket.bookingDetails.screenName }}</strong>
+                    </div>
+
+                    <div class="ticket-field">
+                        <span class="field-label">SHOW DATE</span>
+                        <strong>{{ formatDate(ticket.bookingDetails.showStartTime) }}</strong>
+                    </div>
+
+                    <div class="ticket-field">
+                        <span class="field-label">SHOW TIME</span>
+                        <strong>{{ formatTime(ticket.bookingDetails.showStartTime) }}</strong>
+                    </div>
+
+                </div>
+
+                <!-- Seats -->
+                <div class="ticket-seats">
+                    <span class="field-label">YOUR SEATS</span>
+
+                    <div class="seat-chips">
+                        <span class="seat-chip" *ngFor="let seat of ticket.bookingDetails.seats">
+                            {{ seat.seatNumber }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Perforation -->
+                <div class="ticket-divider">
+                    <span class="cutout left"></span>
+                    <span class="cutout right"></span>
+                </div>
+
+                <!-- Booking & Total -->
+                <div class="ticket-bottom">
+
+                    <div class="ticket-reference">
+                        <span class="field-label">TICKET NUMBER</span>
+                        <strong class="ticket-number">{{ ticket.ticketNumber }}</strong>
+
+                        <span class="field-label booking-reference-label">BOOKING ID</span>
+                        <small>{{ ticket.bookingDetails.bookingId }}</small>
+                    </div>
+
+                    <div class="ticket-price">
+                        <span class="field-label">TOTAL PAID</span>
+                        <strong>{{ formatAmount(ticket.bookingDetails.totalAmount) }}</strong>
+                    </div>
+
+                </div>
+
+                <!-- Ticket Footer -->
+                <div class="ticket-footer">
+                    <div>
+                        <span class="field-label">TICKET GENERATED</span>
+                        <strong>{{ formatDateTime(ticket.generatedAt) }}</strong>
+                    </div>
+
+                    <div class="qr-placeholder" aria-label="QR code placeholder">
+                        <span>QR</span>
+                        <small>Coming soon</small>
+                    </div>
+                </div>
+
+            </article>
+
+            <p class="ticket-note no-print">
+                Please keep your ticket number available when visiting the theatre.
+            </p>
+
+            <div class="bottom-actions no-print">
+                <a routerLink="/bookings" class="secondary-button">
+                    Back to My Bookings
+                </a>
+            </div>
+
+        </ng-container>
+
+    </div>
+</div>

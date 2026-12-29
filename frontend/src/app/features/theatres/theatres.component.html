@@ -1,0 +1,154 @@
+<!-- Page Banner -->
+<section class="container theatres-banner">
+    <div class="container">
+        <span class="section-eyebrow">WATCH IT ON THE BIG SCREEN</span>
+        <h1>Explore Theatres</h1>
+        <p>Discover cinemas and multiplexes across your city.</p>
+
+        <div class="breadcrumb">
+            <a routerLink="/">Home</a>
+            <span>/</span>
+            <span>Theatres</span>
+        </div>
+    </div>
+</section>
+
+<!-- Theatres Listing -->
+<section class="container theatres-page section">
+    <div class="page-heading">
+        <div>
+            <h2>All Theatres</h2>
+            <p>Browse locations, screens, and cinema venues near you.</p>
+        </div>
+
+        @if (!isLoading && !errorMessage) {
+        <span class="theatre-count">
+            {{ filteredTheatres.length }} {{ filteredTheatres.length === 1 ? 'Theatre' : 'Theatres' }} Found
+        </span>
+        }
+    </div>
+
+    <!-- Search & City Filter -->
+    <div class="theatres-toolbar">
+        <div class="search-box">
+            <span>⌕</span>
+            <input type="search" name="theatreSearch" [(ngModel)]="searchTerm"
+                placeholder="Search by theatre name, city or address..." aria-label="Search theatres">
+
+            @if (searchTerm) {
+            <button type="button" (click)="searchTerm = ''" aria-label="Clear search">✕</button>
+            }
+        </div>
+
+        @if (cities.length > 1) {
+        <select name="cityFilter" [(ngModel)]="selectedCity" aria-label="Filter by city">
+            @for (city of cities; track city) {
+            <option [value]="city">{{ city === 'All' ? 'All Cities' : city }}</option>
+            }
+        </select>
+        }
+
+        <button type="button" class="clear-btn" (click)="clearFilters()"
+            [disabled]="!searchTerm && selectedCity === 'All' && !selectedTheatreId">
+            Clear Filters
+        </button>
+    </div>
+
+    @if (isLoading) {
+    <div class="theatres-grid" aria-hidden="true">
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="theatre-card skeleton-card">
+            <div class="skeleton skel-theatre-img"></div>
+            <div class="theatre-body">
+                <div class="skeleton skel-line"></div>
+                <div class="skeleton skel-line short"></div>
+            </div>
+        </div>
+        }
+    </div>
+    } @else if (errorMessage) {
+    <div class="state-box">
+        <span class="state-icon">⚠️</span>
+        <h3>Unable to load theatres</h3>
+        <p>{{ errorMessage }}</p>
+        <button type="button" class="btn btn-primary" (click)="retry()">Retry</button>
+    </div>
+    } @else if (filteredTheatres.length > 0) {
+    <div class="theatres-grid">
+        @for (theatre of filteredTheatres; track theatre.theatreId; let i = $index) {
+        <article class="theatre-card card-3d-enter" [id]="'theatre-' + theatre.theatreId"
+            [class.highlighted]="selectedTheatreId === theatre.theatreId"
+            [style.animationDelay.ms]="i * 60">
+            <div class="theatre-image-wrap">
+                <img [src]="getImageUrl(theatre.imageUrl)" [alt]="theatre.name" loading="lazy"
+                    (error)="onImageError($event)">
+
+                <span class="city-badge">{{ theatre.city }}</span>
+
+                @if (selectedTheatreId === theatre.theatreId) {
+                <span class="selected-badge">Selected</span>
+                }
+            </div>
+
+            <div class="theatre-body">
+                <h3>{{ theatre.name }}</h3>
+
+                <p class="theatre-address">
+                    <span>📍</span>
+                    {{ theatre.address || theatre.city }}
+                </p>
+
+                <div class="theatre-meta">
+                    <span>{{ formatScreens(theatre.screens) }}</span>
+                    <span class="meta-city">{{ theatre.city }}</span>
+                </div>
+
+                <div class="theatre-actions">
+                    <a routerLink="/movies" class="btn btn-primary">Browse Movies</a>
+                    <button type="button" class="clear-select-btn" (click)="toggleScreens(theatre.theatreId)">
+                        {{ isTheatreExpanded(theatre.theatreId) ? 'Hide Screens' : 'View Screens' }}
+                    </button>
+                    @if (selectedTheatreId === theatre.theatreId) {
+                    <button type="button" class="clear-select-btn" (click)="clearSelection()">
+                        Show All
+                    </button>
+                    }
+                </div>
+
+                @if (isTheatreExpanded(theatre.theatreId)) {
+                <div class="screens-panel">
+                    @if (loadingScreens[theatre.theatreId]) {
+                    <p class="screens-note">Loading screens...</p>
+                    } @else if (screenErrors[theatre.theatreId]) {
+                    <p class="screens-note">
+                        {{ screenErrors[theatre.theatreId] }}
+                        <button type="button" class="retry-inline" (click)="loadScreensForTheatre(theatre.theatreId)">Retry</button>
+                    </p>
+                    } @else if (screensByTheatre[theatre.theatreId].length > 0) {
+                    @for (screen of screensByTheatre[theatre.theatreId]; track screen.screenId) {
+                    <div class="screen-item">
+                        <div>
+                            <strong>{{ screen.name }}</strong>
+                            <span>{{ formatScreenType(screen.screenType) }}</span>
+                        </div>
+                        <span class="screen-seats">{{ screen.totalSeats }} Seats</span>
+                    </div>
+                    }
+                    } @else {
+                    <p class="screens-note">No screens added yet.</p>
+                    }
+                </div>
+                }
+            </div>
+        </article>
+        }
+    </div>
+    } @else {
+    <div class="state-box">
+        <span class="state-icon">🎬</span>
+        <h3>No theatres found</h3>
+        <p>Try a different search term or city filter.</p>
+        <button type="button" class="btn btn-primary" (click)="clearFilters()">Reset Filters</button>
+    </div>
+    }
+</section>
