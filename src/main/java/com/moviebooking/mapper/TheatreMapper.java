@@ -22,7 +22,7 @@ public class TheatreMapper {
         );
     }
 
-    public TheatreResponse toResponse(TheatreEntity theatre) {
+    public TheatreResponse toResponse(TheatreEntity theatre, int screenCount) {
 
         if (theatre == null){
             throw new IllegalArgumentException("Theatre cannot be null");
@@ -32,7 +32,9 @@ public class TheatreMapper {
                 theatre.getId(),
                 theatre.getName(),
                 theatre.getCity(),
-                theatre.getAddress()
+                theatre.getAddress(),
+                theatre.getImageUrl(),
+                screenCount
         );
     }
 }

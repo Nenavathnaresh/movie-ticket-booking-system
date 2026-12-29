@@ -1,6 +1,7 @@
 
 package com.moviebooking.controller;
 
+import com.moviebooking.domain.enums.ScreenStatus;
 import com.moviebooking.dto.ApiResponse;
 import com.moviebooking.dto.ScreenRequest;
 import com.moviebooking.dto.ScreenResponse;
@@ -37,6 +38,7 @@ public class ScreenController {
         this.screenMapper = screenMapper;
     }
 
+    // CREATE SCREEN
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/theatres/{theatreId}/screens")
     public ResponseEntity<ApiResponse<ScreenResponse>> addScreen(
@@ -46,11 +48,11 @@ public class ScreenController {
         ScreenEntity screen = screenService.addScreen(
                 theatreId,
                 request.getName(),
-                request.getScreenType()
+                request.getScreenType(),
+                request.getDisplayOrder()
         );
 
-        ScreenResponse screenResponse =
-                screenMapper.toResponse(screen);
+        ScreenResponse screenResponse = toResponse(screen);
 
         ApiResponse<ScreenResponse> response =
                 ApiResponse.success(
@@ -61,6 +63,7 @@ public class ScreenController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    // GET SCREEN BY ID
     @GetMapping("/screens/{screenId}")
     public ResponseEntity<ApiResponse<ScreenResponse>> getScreenById(
             @PathVariable UUID screenId
@@ -68,18 +71,16 @@ public class ScreenController {
         ScreenEntity screen =
                 screenService.getScreenById(screenId);
 
-        ScreenResponse screenResponse =
-                screenMapper.toResponse(screen);
-
         ApiResponse<ScreenResponse> response =
                 ApiResponse.success(
                         "Screen retrieved by ID successfully",
-                        screenResponse
+                        toResponse(screen)
                 );
 
         return ResponseEntity.ok(response);
     }
 
+    // GET SCREENS BY THEATRE
     @GetMapping("/theatres/{theatreId}/screens")
     public ResponseEntity<ApiResponse<List<ScreenResponse>>> getScreenByTheatre(
             @PathVariable UUID theatreId
@@ -89,7 +90,7 @@ public class ScreenController {
 
         List<ScreenResponse> screenResponses =
                 screens.stream()
-                        .map(screenMapper::toResponse)
+                        .map(this::toResponse)
                         .toList();
 
         ApiResponse<List<ScreenResponse>> response =
@@ -101,6 +102,7 @@ public class ScreenController {
         return ResponseEntity.ok(response);
     }
 
+    // GET ALL SCREENS
     @GetMapping("/screens")
     public ResponseEntity<ApiResponse<List<ScreenResponse>>> getAllScreens() {
 
@@ -109,7 +111,7 @@ public class ScreenController {
 
         List<ScreenResponse> screenResponses =
                 screens.stream()
-                        .map(screenMapper::toResponse)
+                        .map(this::toResponse)
                         .toList();
 
         ApiResponse<List<ScreenResponse>> response =
@@ -119,5 +121,54 @@ public class ScreenController {
                 );
 
         return ResponseEntity.ok(response);
+    }
+
+    // UPDATE SCREEN DETAILS
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/screens/{screenId}")
+    public ResponseEntity<ApiResponse<ScreenResponse>> updateScreen(
+            @PathVariable UUID screenId,
+            @Valid @RequestBody ScreenRequest request
+    ) {
+        ScreenEntity screen = screenService.updateScreen(
+                screenId,
+                request.getName(),
+                request.getScreenType(),
+                request.getDisplayOrder()
+        );
+
+        ApiResponse<ScreenResponse> response =
+                ApiResponse.success(
+                        "Screen updated successfully",
+                        toResponse(screen)
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+    // UPDATE SCREEN STATUS
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/screens/{screenId}/status")
+    public ResponseEntity<ApiResponse<ScreenResponse>> updateScreenStatus(
+            @PathVariable UUID screenId,
+            @RequestParam ScreenStatus status
+    ) {
+        ScreenEntity screen =
+                screenService.updateScreenStatus(screenId, status);
+
+        ApiResponse<ScreenResponse> response =
+                ApiResponse.success(
+                        "Screen status updated successfully",
+                        toResponse(screen)
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+    private ScreenResponse toResponse(ScreenEntity screen) {
+        long totalSeats =
+                screenService.getTotalSeats(screen.getId());
+
+        return screenMapper.toResponse(screen, (int) totalSeats);
     }
 }

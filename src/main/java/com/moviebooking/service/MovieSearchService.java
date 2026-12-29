@@ -2,11 +2,13 @@
 package com.moviebooking.service;
 
 import com.moviebooking.domain.enums.MovieSortField;
+import com.moviebooking.domain.enums.MovieStatus;
 import com.moviebooking.domain.enums.SortDirection;
 import com.moviebooking.dto.PageResponse;
 import com.moviebooking.persistence.entity.MovieEntity;
 import com.moviebooking.persistence.repository.MovieJpaRepository;
-import com.moviebooking.persistence.repository.MovieSpecification;
+import com.moviebooking.persistence.specification.MovieSpecification;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,11 +16,16 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 public class MovieSearchService {
+
+    private static final int MAX_PAGE_SIZE = 100;
 
     private final MovieJpaRepository movieJpaRepository;
 
@@ -31,6 +38,8 @@ public class MovieSearchService {
             String title,
             String language,
             String genre,
+            MovieStatus status,
+            Boolean featured,
             Integer minDuration,
             Integer maxDuration,
             MovieSortField sortBy,
@@ -40,12 +49,20 @@ public class MovieSearchService {
 
         Sort sort = buildSort(sortBy, direction);
 
-        return movieJpaRepository.findAll(
+        List<MovieEntity> movies = movieJpaRepository.findAll(
                 MovieSpecification.searchMovies(
-                        title, language, genre, minDuration, maxDuration
+                        title,
+                        language,
+                        genre,
+                        status,
+                        featured,
+                        minDuration,
+                        maxDuration
                 ),
                 sort
         );
+
+        return fetchMoviesWithDetails(movies);
     }
 
     @Transactional(readOnly = true)
@@ -53,6 +70,8 @@ public class MovieSearchService {
             String title,
             String language,
             String genre,
+            MovieStatus status,
+            Boolean featured,
             Integer minDuration,
             Integer maxDuration,
             MovieSortField sortBy,
@@ -60,33 +79,80 @@ public class MovieSearchService {
             int currentPage,
             int pageSize
     ) {
-        if (currentPage < 0) {
-            throw new IllegalArgumentException("Page cannot be negative");
-        }
-
-        if (pageSize <= 0) {
-            throw new IllegalArgumentException("Page size must be greater than zero");
-        }
         validatePagination(currentPage, pageSize);
         validateDurationRange(minDuration, maxDuration);
 
         Sort sort = buildSort(sortBy, direction);
 
-        Pageable pageable = PageRequest.of(currentPage, pageSize, sort);
+        Pageable pageable = PageRequest.of(
+                currentPage,
+                pageSize,
+                sort
+        );
 
+        // Query 1: Fetch the requested page.
         Page<MovieEntity> moviePage = movieJpaRepository.findAll(
                 MovieSpecification.searchMovies(
-                        title, language, genre, minDuration, maxDuration
+                        title,
+                        language,
+                        genre,
+                        status,
+                        featured,
+                        minDuration,
+                        maxDuration
                 ),
                 pageable
         );
 
+        // Query 2: Fetch genres and cast for movies on that page.
+        List<MovieEntity> moviesWithDetails =
+                fetchMoviesWithDetails(moviePage.getContent());
+
+        // Preserve pagination metadata.
         return new PageResponse<>(
-                moviePage.getContent(),
+                moviesWithDetails,
                 moviePage.getNumber(),
                 moviePage.getSize(),
                 moviePage.getTotalElements()
         );
+    }
+
+    private List<MovieEntity> fetchMoviesWithDetails(
+            List<MovieEntity> movies
+    ) {
+        if (movies == null || movies.isEmpty()) {
+            return List.of();
+        }
+
+        List<UUID> movieIds = movies.stream()
+                .map(MovieEntity::getId)
+                .toList();
+
+        List<MovieEntity> detailedMovies =
+                movieJpaRepository.findAllByIdWithDetails(movieIds);
+
+        // Restore original ordering.
+        Map<UUID, MovieEntity> moviesById = new HashMap<>();
+
+        for (MovieEntity movie : detailedMovies) {
+            moviesById.put(movie.getId(), movie);
+        }
+
+        return movies.stream()
+                .map(movie -> {
+                    MovieEntity detailedMovie =
+                            moviesById.get(movie.getId());
+
+                    if (detailedMovie == null) {
+                        throw new IllegalStateException(
+                                "Movie details not found for ID: "
+                                        + movie.getId()
+                        );
+                    }
+
+                    return detailedMovie;
+                })
+                .toList();
     }
 
     private Sort buildSort(
@@ -115,11 +181,14 @@ public class MovieSearchService {
                 .and(Sort.by(sortDirection, "id"));
     }
 
-    private static final int MAX_PAGE_SIZE = 100;
-
-    private void validatePagination(int currentPage, int pageSize) {
+    private void validatePagination(
+            int currentPage,
+            int pageSize
+    ) {
         if (currentPage < 0) {
-            throw new IllegalArgumentException("Page cannot be negative");
+            throw new IllegalArgumentException(
+                    "Page cannot be negative"
+            );
         }
 
         if (pageSize <= 0 || pageSize > MAX_PAGE_SIZE) {
@@ -145,7 +214,8 @@ public class MovieSearchService {
             );
         }
 
-        if (minDuration != null && maxDuration != null
+        if (minDuration != null
+                && maxDuration != null
                 && minDuration > maxDuration) {
             throw new IllegalArgumentException(
                     "Minimum duration cannot be greater than maximum duration"

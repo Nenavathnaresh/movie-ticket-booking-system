@@ -1,6 +1,7 @@
 package com.moviebooking.controller;
 
 import com.moviebooking.domain.enums.MovieSortField;
+import com.moviebooking.domain.enums.MovieStatus;
 import com.moviebooking.domain.enums.SortDirection;
 import com.moviebooking.dto.ApiResponse;
 import com.moviebooking.dto.MovieRequest;
@@ -88,7 +89,9 @@ public class MovieController {
             @RequestParam(defaultValue = "TITLE") MovieSortField sortBy,
             @RequestParam(defaultValue = "ASC") SortDirection direction,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) MovieStatus status,
+            @RequestParam(required = false) Boolean featured
     ) {
 
         PageResponse<MovieEntity> moviePage =
@@ -96,6 +99,8 @@ public class MovieController {
                         title,
                         language,
                         genre,
+                        status,
+                        featured,
                         minDuration,
                         maxDuration,
                         sortBy,
