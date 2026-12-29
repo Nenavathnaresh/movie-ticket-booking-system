@@ -1,0 +1,258 @@
+<div class="booking-details-page">
+    <div class="container details-inner">
+
+        <!-- Page Banner -->
+        <header class="page-header">
+            <a routerLink="/bookings" class="back-link">
+                <span>←</span> Back to My Bookings
+            </a>
+
+            <span class="eyebrow">RESERVATION SUMMARY</span>
+            <h1>Booking Details</h1>
+            <p>View your booking, show, seats, and payment information.</p>
+        </header>
+
+        <!-- Loading Skeletons -->
+        <ng-container *ngIf="isLoading">
+            <div class="card skeleton-card" aria-hidden="true">
+                <div class="skeleton skel-line short"></div>
+                <div class="skeleton skel-line"></div>
+            </div>
+            <div class="card skeleton-card" aria-hidden="true">
+                <div class="movie-info">
+                    <div class="skeleton skel-poster"></div>
+                    <div style="flex: 1;">
+                        <div class="skeleton skel-line"></div>
+                        <div class="skeleton skel-line short"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card skeleton-card" aria-hidden="true">
+                <div class="skeleton skel-line short"></div>
+                <div class="skeleton skel-block"></div>
+            </div>
+        </ng-container>
+
+        <!-- Error -->
+        <div class="state-container error-state" *ngIf="!isLoading && errorMessage">
+            <div class="state-icon">!</div>
+            <h2>Unable to load booking</h2>
+            <p>{{ errorMessage }}</p>
+
+            <div class="state-actions">
+                <button type="button" class="btn-primary" (click)="retry()">
+                    Try Again
+                </button>
+
+                <a routerLink="/bookings" class="back-button">
+                    Back to Bookings
+                </a>
+            </div>
+        </div>
+
+        <!-- Booking Details -->
+        <ng-container *ngIf="!isLoading && !errorMessage && booking">
+
+            <!-- Booking Status -->
+            <section class="booking-summary card card-3d-enter"
+                [ngClass]="'card-' + getStatusClass(booking.bookingStatus)" style="animation-delay: 0ms;">
+                <div>
+                    <span class="section-label">BOOKING REFERENCE</span>
+                    <h2>{{ booking.bookingId }}</h2>
+                    <p>Booked on {{ formatDate(booking.bookingTime) }}</p>
+                </div>
+
+                <span class="status-badge" [ngClass]="getStatusClass(booking.bookingStatus)">
+                    {{ booking.bookingStatus }}
+                </span>
+            </section>
+
+            <!-- Movie Details -->
+            <section class="details-card card card-3d-enter" style="animation-delay: 70ms;">
+                <div class="section-heading">
+                    <h2>Movie Details</h2>
+                </div>
+
+                <div class="movie-info">
+                    <div class="movie-placeholder">
+                        <span>🎬</span>
+                    </div>
+
+                    <div class="movie-content">
+                        <h3>{{ booking.movieTitle }}</h3>
+
+                        <div class="movie-meta">
+                            <span>{{ booking.movieLanguage }}</span>
+                            <span>{{ booking.movieGenre }}</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Theatre and Show Details -->
+            <section class="details-card card card-3d-enter" style="animation-delay: 140ms;">
+                <div class="section-heading">
+                    <h2>Theatre & Show Details</h2>
+                </div>
+
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <span>Theatre</span>
+                        <strong>{{ booking.theatreName }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Screen</span>
+                        <strong>{{ booking.screenName }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Show Date</span>
+                        <strong>{{ formatDate(booking.showStartTime) }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Show Time</span>
+                        <strong>
+                            {{ formatTime(booking.showStartTime) }} - {{ formatTime(booking.showEndTime) }}
+                        </strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seat Details -->
+            <section class="details-card card card-3d-enter" style="animation-delay: 210ms;">
+                <div class="section-heading">
+                    <h2>Seat Details</h2>
+                    <span class="seat-count">
+                        {{ booking.seats.length }}
+                        {{ booking.seats.length === 1 ? 'Seat' : 'Seats' }}
+                    </span>
+                </div>
+
+                <div class="seat-list" *ngIf="booking.seats.length > 0">
+                    <div class="seat-row" *ngFor="let seat of booking.seats">
+                        <div>
+                            <strong>{{ seat.seatNumber }}</strong>
+                            <span class="seat-type-pill">{{ seat.seatType }}</span>
+                        </div>
+
+                        <strong class="seat-price">{{ formatAmount(seat.price) }}</strong>
+                    </div>
+                </div>
+
+                <p class="empty-message" *ngIf="booking.seats.length === 0">
+                    No seat information available.
+                </p>
+            </section>
+
+            <!-- Payment Details -->
+            <section class="details-card card card-3d-enter" style="animation-delay: 280ms;">
+                <div class="section-heading">
+                    <h2>Payment Details</h2>
+                </div>
+
+                <ng-container *ngIf="booking.payment as payment; else noPayment">
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <span>Payment ID</span>
+                            <strong>{{ payment.paymentId }}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Payment Method</span>
+                            <strong>{{ payment.paymentMethod }}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Payment Status</span>
+                            <strong>{{ payment.paymentStatus }}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Transaction ID</span>
+                            <strong>{{ payment.transactionId || 'Not available' }}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Payment Time</span>
+                            <strong>{{ formatDate(payment.paymentTime) }}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Payment Amount</span>
+                            <strong>{{ formatAmount(payment.amount) }}</strong>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <ng-template #noPayment>
+                    <p class="empty-message">
+                        Payment information is not available for this booking.
+                    </p>
+                </ng-template>
+            </section>
+
+            <!-- Total -->
+            <section class="total-card card-3d-enter" style="animation-delay: 350ms;">
+                <div>
+                    <span>Total Booking Amount</span>
+                    <p>Including all selected seats</p>
+                </div>
+
+                <strong>{{ formatAmount(booking.totalAmount) }}</strong>
+            </section>
+
+            <!-- Action Feedback -->
+            <div class="feedback-banner" [class.feedback-error]="actionError"
+                *ngIf="actionMessage || actionError">
+                {{ actionError || actionMessage }}
+            </div>
+
+            <!-- Admin Payment Verification -->
+            <section class="details-card card admin-card"
+                *ngIf="isAdmin && booking.payment?.paymentStatus === 'INITIATED'">
+                <div class="section-heading">
+                    <h2>Admin Payment Verification</h2>
+                </div>
+
+                <div class="admin-controls">
+                    <input type="text" [(ngModel)]="transactionId" placeholder="Transaction ID"
+                        class="admin-input" />
+                    <button type="button" class="btn-primary" [disabled]="isUpdating || !transactionId.trim()"
+                        (click)="markPaymentSuccess()">
+                        Mark Payment Success
+                    </button>
+                    <button type="button" class="btn-secondary" [disabled]="isUpdating"
+                        (click)="markPaymentFailure()">
+                        Mark Payment Failed
+                    </button>
+                </div>
+            </section>
+
+            <!-- Actions -->
+            <div class="bottom-actions">
+                <a routerLink="/bookings" class="btn-secondary">
+                    Back to My Bookings
+                </a>
+
+                <button type="button" class="btn-secondary btn-danger-outline"
+                    *ngIf="booking.bookingStatus === 'PENDING'"
+                    [disabled]="isUpdating" (click)="cancelBooking()">
+                    {{ isUpdating ? 'Updating...' : 'Cancel Booking' }}
+                </button>
+
+                <a routerLink="/payment" [queryParams]="{ bookingId: booking.bookingId }" class="btn-primary"
+                    *ngIf="booking.bookingStatus === 'PENDING' && !booking.payment">
+                    Complete Payment →
+                </a>
+
+                <a [routerLink]="['/ticket', booking.bookingId]" class="btn-primary"
+                    *ngIf="booking.bookingStatus === 'CONFIRMED'">
+                    View Ticket →
+                </a>
+            </div>
+
+        </ng-container>
+    </div>
+</div>

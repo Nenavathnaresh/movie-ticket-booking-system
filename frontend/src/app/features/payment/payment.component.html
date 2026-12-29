@@ -1,0 +1,185 @@
+<main class="payment-page">
+
+    <!-- Page Banner -->
+    <header class="page-heading">
+        <div class="breadcrumb">
+            <a routerLink="/">Home</a>
+            <span>/</span>
+            <a routerLink="/bookings">My Bookings</a>
+            <span>/</span>
+            <span>Payment</span>
+        </div>
+
+        <span class="eyebrow">SECURE CHECKOUT</span>
+        <h1>Complete Your Booking</h1>
+        <p>Review your reserved seats and choose your preferred payment method.</p>
+    </header>
+
+    @if (isLoading) {
+    <div class="payment-layout" aria-hidden="true">
+        <div class="payment-panel skeleton-card">
+            <div class="skeleton skel-line"></div>
+            <div class="skeleton skel-row"></div>
+            <div class="skeleton skel-row"></div>
+            <div class="skeleton skel-row"></div>
+        </div>
+        <div class="order-panel skeleton-card">
+            <div class="skeleton skel-line"></div>
+            <div class="skeleton skel-block"></div>
+            <div class="skeleton skel-btn"></div>
+        </div>
+    </div>
+    } @else if (errorMessage && !booking) {
+    <div class="payment-panel error-panel">
+        <div class="state-icon">!</div>
+        <h2>Unable to Load Booking</h2>
+        <div class="error-message">{{ errorMessage }}</div>
+        <div class="error-actions">
+            <button type="button" class="pay-button" (click)="retry()">Retry</button>
+            <a routerLink="/bookings" class="cancel-link pill-link">Go to My Bookings</a>
+        </div>
+    </div>
+    } @else if (booking) {
+    <div class="payment-layout">
+
+        <!-- Payment Methods -->
+        <section class="payment-panel card-3d-enter" style="animation-delay: 40ms;">
+
+            <div class="panel-heading">
+                <h2>Choose Payment Method</h2>
+                <span class="status-pill">{{ booking.bookingStatus }}</span>
+            </div>
+
+            <div class="payment-methods">
+
+                @for (method of paymentMethods; track method.value; let i = $index) {
+
+                <button type="button" class="payment-method method-enter"
+                    [style.animationDelay.ms]="80 + i * 55"
+                    [class.active]="selectedPaymentMethod === method.value"
+                    [disabled]="!canPay || isProcessing"
+                    (click)="selectPaymentMethod(method.value)">
+
+                    <span class="method-icon">
+                        <span>{{ method.icon }}</span>
+                    </span>
+
+                    <span class="method-name">{{ method.label }}</span>
+
+                    <span class="method-radio">
+                        @if (selectedPaymentMethod === method.value) {
+                        ✓
+                        }
+                    </span>
+
+                </button>
+
+                }
+
+            </div>
+
+            <div class="demo-notice">
+                <strong>Payment initiation</strong>
+                <p>
+                    Clicking Pay initiates your payment on the server. Your booking will be
+                    confirmed once the payment is verified.
+                </p>
+            </div>
+
+            @if (!canPay) {
+            <div class="error-message">
+                This booking is currently {{ booking.bookingStatus }} and cannot be paid again.
+            </div>
+            }
+
+            @if (errorMessage) {
+            <div class="error-message">
+                {{ errorMessage }}
+            </div>
+            }
+
+        </section>
+
+        <!-- Booking Summary -->
+        <aside class="order-panel card-3d-enter" style="animation-delay: 120ms;">
+
+            <h2>Booking Summary</h2>
+
+            <div class="movie-summary">
+
+                <div class="movie-thumb">🎬</div>
+
+                <div>
+                    <h3>{{ booking.movieTitle }}</h3>
+                    <span>{{ booking.movieLanguage }} · {{ booking.movieGenre }}</span>
+                </div>
+
+            </div>
+
+            <div class="summary-row">
+                <span>Booking ID</span>
+                <strong class="booking-id-text">{{ booking.bookingId }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Theatre</span>
+                <strong>{{ booking.theatreName }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Screen</span>
+                <strong>{{ booking.screenName }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Date</span>
+                <strong>{{ formatDate(booking.showStartTime) }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Showtime</span>
+                <strong>{{ formatTime(booking.showStartTime) }}</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Seats ({{ booking.seats.length }})</span>
+                <strong>{{ selectedSeatLabels }}</strong>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="amount-row">
+                <span>Total Amount</span>
+                <strong>{{ formatAmount(booking.totalAmount) }}</strong>
+            </div>
+
+            <button type="button" class="pay-button" [disabled]="!canPay || isProcessing || isCancelling" (click)="payNow()">
+                @if (isProcessing) {
+                Initiating Payment...
+                } @else {
+                Pay {{ formatAmount(booking.totalAmount) }}
+                }
+            </button>
+
+            <p class="secure-note">
+                <span>✓</span>
+                Amount is verified directly from your server booking.
+            </p>
+
+            @if (canCancel) {
+            <button type="button" class="cancel-btn"
+                [disabled]="isProcessing || isCancelling" (click)="cancelBooking()">
+                {{ isCancelling ? 'Cancelling...' : 'Cancel Booking' }}
+            </button>
+            } @else {
+            <a [routerLink]="['/booking-details', booking.bookingId]" class="cancel-link">
+                View Booking Details
+            </a>
+            }
+
+        </aside>
+
+    </div>
+    }
+
+</main>

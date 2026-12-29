@@ -1,0 +1,282 @@
+@if (isLoading) {
+
+<main class="details-container">
+    <div class="movie-hero skeleton-hero" aria-hidden="true">
+        <div class="skeleton skel-hero-poster"></div>
+        <div class="skeleton-info">
+            <div class="skeleton skel-pill"></div>
+            <div class="skeleton skel-title"></div>
+            <div class="skeleton skel-meta"></div>
+            <div class="skeleton skel-desc"></div>
+            <div class="skeleton skel-btn"></div>
+        </div>
+    </div>
+</main>
+
+} @else if (errorMessage) {
+
+<section class="not-found">
+    <div class="state-icon">!</div>
+    <h1>Unable to Load Movie</h1>
+    <p>{{ errorMessage }}</p>
+    <div class="state-actions">
+        <button type="button" class="primary-button" (click)="retry()">
+            Retry
+        </button>
+        <a routerLink="/movies" class="secondary-button">Browse Movies</a>
+    </div>
+</section>
+
+} @else if (movie) {
+
+<!-- Movie Backdrop -->
+<section class="movie-backdrop" [style.background-image]="backdropStyle">
+</section>
+
+<main class="details-container">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a routerLink="/">Home</a>
+        <span>/</span>
+        <a routerLink="/movies">Movies</a>
+        <span>/</span>
+        <span>{{ movie.title }}</span>
+    </div>
+
+    <!-- Movie Information -->
+    <section class="movie-hero">
+
+        <div class="poster-wrapper">
+            <img [src]="getPosterUrl(movie.posterUrl)" [alt]="movie.title + ' poster'"
+                class="movie-poster" (error)="onPosterError($event)" />
+        </div>
+
+        <div class="movie-information">
+
+            <span class="movie-label">
+                <span class="live-dot"></span>
+                {{ statusLabel }}
+            </span>
+
+            <h1>{{ movie.title }}</h1>
+
+            <div class="movie-meta">
+                @if (movie.rating !== null && movie.rating > 0) {
+                <span class="rating">
+                    ★ {{ movie.rating }} / 10
+                </span>
+                }
+
+                @if (movie.releaseYear) {
+                <span>{{ movie.releaseYear }}</span>
+                }
+
+                @if (movie.durationInMinutes > 0) {
+                <span>{{ formatDuration(movie.durationInMinutes) }}</span>
+                }
+
+                <span>{{ movie.language }}</span>
+            </div>
+
+            @if (movie.genres.length > 0) {
+            <div class="genre-list">
+                @for (genre of movie.genres; track genre) {
+                <span class="genre-badge">{{ genre }}</span>
+                }
+            </div>
+            }
+
+            <div class="overview">
+                <h2>About the movie</h2>
+                <p>{{ movie.overview || 'Overview will be available soon.' }}</p>
+            </div>
+
+            @if (movie.director || movie.producer) {
+            <div class="crew-information">
+                @if (movie.director) {
+                <div>
+                    <span>Director</span>
+                    <strong>{{ movie.director }}</strong>
+                </div>
+                }
+
+                @if (movie.producer) {
+                <div>
+                    <span>Producer</span>
+                    <strong>{{ movie.producer }}</strong>
+                </div>
+                }
+            </div>
+            }
+
+            <button type="button" class="primary-button" (click)="scrollToShowSelection()">
+                Book Tickets
+            </button>
+
+        </div>
+    </section>
+
+    <!-- Cast -->
+    @if (castList.length > 0) {
+    <section class="details-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">MEET THE TEAM</span>
+                <h2>Cast & Crew</h2>
+            </div>
+        </div>
+
+        <div class="cast-grid">
+            @for (person of castList; track person.name + '-' + person.role; let i = $index) {
+            <article class="cast-card card-3d-enter" [style.animationDelay.ms]="i * 55">
+                <img [src]="getCastImageUrl(person.imageUrl)" [alt]="person.name"
+                    class="cast-image" (error)="onCastImageError($event)" />
+
+                <div>
+                    <h3>{{ person.name }}</h3>
+                    <p>{{ person.role || person.characterName }}</p>
+                </div>
+            </article>
+            }
+        </div>
+    </section>
+    }
+
+    <!-- Show Selection -->
+    <section class="details-section show-section" id="show-selection">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">FIND YOUR SHOW</span>
+                <h2>Available Theatres & Shows</h2>
+                <p>Select a date, theatre and showtime to continue.</p>
+            </div>
+        </div>
+
+        @if (isLoadingShows) {
+        <div class="booking-summary">
+            <div class="booking-summary-info">
+                <strong>Loading available shows...</strong>
+                <p>Please wait while we fetch showtimes for this movie.</p>
+            </div>
+        </div>
+        } @else if (showsErrorMessage) {
+        <div class="booking-summary">
+            <div class="booking-summary-info">
+                <strong>Unable to load shows</strong>
+                <p>{{ showsErrorMessage }}</p>
+            </div>
+            <button type="button" class="primary-button" (click)="retryShows()">
+                Retry
+            </button>
+        </div>
+        } @else if (dates.length === 0) {
+        <div class="booking-summary">
+            <div class="booking-summary-info">
+                <strong>No shows scheduled yet</strong>
+                <p>Check back later for theatres and showtimes for {{ movie.title }}.</p>
+            </div>
+        </div>
+        } @else {
+        <!-- Date Selection -->
+        <div class="selection-group">
+            <h3>Select Date</h3>
+
+            <div class="date-list">
+                @for (date of dates; track date.value) {
+                <button type="button" class="date-card" [class.active]="selectedDate === date.value"
+                    (click)="selectDate(date.value)">
+                    <span>{{ date.day }}</span>
+                    <strong>{{ date.date }}</strong>
+                    <span>{{ date.month }}</span>
+                </button>
+                }
+            </div>
+        </div>
+
+        <!-- Theatre Selection -->
+        <div class="selection-group">
+            <h3>Select Theatre</h3>
+
+            <div class="theatre-list">
+                @for (theatre of theatres; track theatre.theatreId) {
+                <button type="button" class="theatre-card" [class.active]="selectedTheatreId === theatre.theatreId"
+                    (click)="selectTheatre(theatre.theatreId)">
+                    <div>
+                        <h4>{{ theatre.theatreName }}</h4>
+                        <p>{{ theatre.city }}</p>
+                        <span>{{ theatre.formats.join(', ') }}</span>
+                    </div>
+
+                    <span class="theatre-check">
+                        @if (selectedTheatreId === theatre.theatreId) {
+                        ✓
+                        } @else {
+                        +
+                        }
+                    </span>
+                </button>
+                }
+            </div>
+        </div>
+
+        <!-- Showtime Selection -->
+        @if (selectedTheatre) {
+        <div class="selection-group">
+            <h3>Available Showtimes</h3>
+
+            <div class="showtime-list">
+                @for (show of selectedTheatre.shows; track show.showId) {
+                <button type="button" class="showtime-button"
+                    [class.active]="selectedShow?.showId === show.showId"
+                    (click)="selectShow(show)">
+                    <span>{{ formatShowTime(show.startTime) }}</span>
+                    <small class="showtime-meta">{{ show.screenName }} · {{ formatScreenType(show.screenType) }}</small>
+                </button>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Booking Summary -->
+        <div class="booking-summary">
+            <div class="booking-summary-info">
+                <span>YOUR SELECTION</span>
+
+                <strong>{{ movie.title }}</strong>
+
+                <p>
+                    {{ selectedTheatre?.theatreName }} ·
+                    {{ selectedDate }} ·
+                    {{ selectedShow ? formatShowTime(selectedShow.startTime) + ' (' + selectedShow.screenName + ')' : 'Select a showtime' }}
+                </p>
+            </div>
+
+            <button type="button" class="primary-button" [disabled]="!selectedShow" (click)="bookTickets()">
+                Select Seats
+            </button>
+        </div>
+        }
+
+        @if (bookingMessage) {
+        <div class="booking-message">
+            {{ bookingMessage }}
+        </div>
+        }
+
+    </section>
+
+</main>
+
+} @else {
+
+<section class="not-found">
+    <h1>Movie Not Found</h1>
+    <p>We couldn't find the movie you're looking for.</p>
+    <a routerLink="/movies" class="primary-button">
+        Browse Movies
+    </a>
+</section>
+
+}

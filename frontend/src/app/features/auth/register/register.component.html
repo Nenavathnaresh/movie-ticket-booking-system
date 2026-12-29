@@ -1,0 +1,163 @@
+<div [class.auth-page]="!isModal">
+
+    <div [class.auth-card]="!isModal" [class.auth-modal-content]="isModal">
+
+        <div class="auth-heading">
+
+            <div class="brand-icon">
+                <lucide-icon name="clapperboard" [size]="23"></lucide-icon>
+            </div>
+
+            <h1>Create Account</h1>
+
+            <p>Join Cineverse and start booking your favourite movies.</p>
+
+        </div>
+
+        @if (errorMessage) {
+        <div class="error-alert">
+            {{ errorMessage }}
+        </div>
+        }
+
+        <form [formGroup]="registerForm" (ngSubmit)="submitRegistration()">
+
+            <div class="form-group">
+
+                <label for="reg-name">Full Name</label>
+
+                <input id="reg-name" type="text" formControlName="name" placeholder="Enter your full name"
+                    autocomplete="name" />
+
+                @if (name.touched && name.hasError('required')) {
+                <small class="field-error">Name is required.</small>
+                }
+
+                @if (name.touched && name.hasError('maxlength')) {
+                <small class="field-error">Name cannot exceed 100 characters.</small>
+                }
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="reg-email">Email Address</label>
+
+                <input id="reg-email" type="email" formControlName="email" placeholder="Enter your email"
+                    autocomplete="email" />
+
+                @if (email.touched && email.hasError('required')) {
+                <small class="field-error">Email is required.</small>
+                }
+
+                @if (email.touched && email.hasError('email')) {
+                <small class="field-error">Enter a valid email address.</small>
+                }
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="reg-phone">Phone Number</label>
+
+                <input id="reg-phone" type="tel" formControlName="phoneNumber"
+                    placeholder="Enter 10-digit mobile number" maxlength="10" autocomplete="tel" />
+
+                @if (phoneNumber.touched && phoneNumber.hasError('required')) {
+                <small class="field-error">Phone number is required.</small>
+                }
+
+                @if (phoneNumber.touched && phoneNumber.hasError('pattern')) {
+                <small class="field-error">
+                    Enter a valid 10-digit Indian mobile number.
+                </small>
+                }
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="reg-password">Password</label>
+
+                <div class="password-input-wrap">
+                    <input id="reg-password" [type]="showPassword ? 'text' : 'password'"
+                        formControlName="password" placeholder="Create a password"
+                        autocomplete="new-password" />
+
+                    <button type="button" class="password-toggle" (click)="togglePasswordVisibility()"
+                        [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                        <lucide-icon [name]="showPassword ? 'eye-off' : 'eye'" [size]="17"></lucide-icon>
+                    </button>
+                </div>
+
+                @if (password.touched && password.hasError('required')) {
+                <small class="field-error">Password is required.</small>
+                }
+
+                @if (password.touched && password.hasError('minlength')) {
+                <small class="field-error">
+                    Password must contain at least 6 characters.
+                </small>
+                }
+
+                @if (password.touched && password.hasError('maxlength')) {
+                <small class="field-error">
+                    Password cannot exceed 72 characters.
+                </small>
+                }
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="reg-confirm">Confirm Password</label>
+
+                <div class="password-input-wrap">
+                    <input id="reg-confirm" [type]="showConfirmPassword ? 'text' : 'password'"
+                        formControlName="confirmPassword" placeholder="Confirm your password"
+                        autocomplete="new-password" />
+
+                    <button type="button" class="password-toggle" (click)="toggleConfirmPasswordVisibility()"
+                        [attr.aria-label]="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'">
+                        <lucide-icon [name]="showConfirmPassword ? 'eye-off' : 'eye'" [size]="17"></lucide-icon>
+                    </button>
+                </div>
+
+                @if (
+                confirmPassword.touched &&
+                confirmPassword.hasError('required')
+                ) {
+                <small class="field-error">
+                    Please confirm your password.
+                </small>
+                }
+
+                @if (
+                confirmPassword.touched &&
+                registerForm.hasError('passwordMismatch')
+                ) {
+                <small class="field-error">
+                    Passwords do not match.
+                </small>
+                }
+
+            </div>
+
+            <button type="submit" class="login-btn" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Creating account...' : 'Create Account' }}
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+
+            <p>
+                Already have an account?
+                <a routerLink="/login" (click)="onSwitchToLogin($event)">Sign In</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
