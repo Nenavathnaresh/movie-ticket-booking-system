@@ -349,6 +349,44 @@ Deployment instructions and production URLs will be added here once hosting is c
 
 ---
 
+## Application Screenshots
+
+### Auth Page
+![Login](screenshots/auth/login.png)
+![Register](screenshots/auth/signup.png)
+
+### Home Page
+![Home Hero](screenshots/home/Home_hero.png)
+![Home Movies](screenshots/home/Home_movies.png)
+![Home Upcoming Movies](screenshots/home/Home_upcoming_movies.png)
+![Home Theatres](screenshots/home/Home_theathres.png)
+![Home Footer](screenshots/home/Home_footer.png)
+
+### Movie Details
+![Movie](screenshots/movie/movies.png)
+![Movie Details](screenshots/movie/movie_details.png)
+
+### Theatres Details
+![Theaters](screenshots/theatres/theatres.png)
+![Theaters selections](screenshots/theatres/theaters_shows_screens.png)
+
+### Seat Selection
+![Seat Selection](screenshots/seats/seats_selections.png)
+
+### Booking
+![Booking Details](screenshots/bookings/booking_details.png)
+![Booking Details](screenshots/bookings/booking_history.png)
+
+### Payments
+![Payments](screenshots/payments/payment_selections.png)
+![Payment status](screenshots/payments/payment_status.png)
+
+### Movie Tickets
+![Tickets](screenshots/tickets/tickets.png)
+![Tickets print](screenshots/tickets/tickets_print.png)
+
+---
+
 ## 🔮 Future Enhancements
 
 - Integration with a real payment gateway.
